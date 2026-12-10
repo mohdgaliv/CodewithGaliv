@@ -57,7 +57,8 @@ window.addEventListener('scroll', () => {
   
   navLinksAll.forEach(link => {
     link.classList.remove('active');
-    if (link.getAttribute('href').slice(1) === current) {
+    const href = link.getAttribute('href') || '';
+    if (href.startsWith('#') && href.slice(1) === current) {
       link.classList.add('active');
     }
   });
@@ -103,25 +104,14 @@ document.querySelectorAll('.service-card, .project-card, .stat-item').forEach(el
   observer.observe(el);
 });
 
-// Contact Form Submission
-const contactForm = document.getElementById('contactForm');
-
-if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    alert('Thank you for your message! I will get back to you soon.');
-    contactForm.reset();
-  });
-}
-
 // Typing effect for home section
-const text = "Machine Learning Developer";
 const typingElement = document.querySelector('.title');
 let index = 0;
 
 function typeWriter() {
-  if (typingElement && index < text.length) {
-    typingElement.textContent = text.substring(0, index + 1);
+  const headline = (typingElement && typingElement.dataset.headline) || 'Machine Learning Developer';
+  if (typingElement && index < headline.length) {
+    typingElement.textContent = headline.substring(0, index + 1);
     index++;
     setTimeout(typeWriter, 100);
   }
@@ -136,7 +126,10 @@ window.addEventListener('load', () => {
 const statNumbers = document.querySelectorAll('.stat-item h4');
 
 const animateCounter = (element) => {
-  const target = parseInt(element.textContent);
+  const raw = element.textContent.trim();
+  const target = parseInt(raw, 10);
+  if (Number.isNaN(target)) return;
+  const suffix = raw.replace(/[0-9]/g, '').trim() || '+';
   const duration = 2000;
   const increment = target / (duration / 16);
   let current = 0;
@@ -144,10 +137,10 @@ const animateCounter = (element) => {
   const updateCounter = () => {
     current += increment;
     if (current < target) {
-      element.textContent = Math.floor(current) + '+';
+      element.textContent = Math.floor(current) + suffix;
       requestAnimationFrame(updateCounter);
     } else {
-      element.textContent = target + '+';
+      element.textContent = target + suffix;
     }
   };
   

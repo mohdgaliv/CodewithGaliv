@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Dashboard | Galiv.tech</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+</head>
+<body>
+    <!-- Auth Gate shown until Firebase Auth + /admins/{uid} check succeeds -->
+    <div id="authGate" class="auth-gate">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="authGateMsg">Verifying admin session...</p>
+    </div>
+
+    <div id="adminShell" class="admin-shell" hidden>
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <aside id="adminSidebar" class="sidebar" aria-label="Admin Navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">Galiv<span>.admin</span></div>
+                <button type="button" id="closeSidebarBtn" class="sidebar-close" aria-label="Close navigation">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button type="button" class="nav-item active" data-section="overview">
+                    <span class="nav-item-label"><i class="fas fa-gauge-high"></i> Overview</span>
+                </button>
+                <button type="button" class="nav-item" data-section="profile">
+                    <span class="nav-item-label"><i class="fas fa-user-pen"></i> Profile &amp; About</span>
+                </button>
+                <button type="button" class="nav-item" data-section="skills">
+                    <span class="nav-item-label"><i class="fas fa-layer-group"></i> Skills</span>
+                </button>
+                <button type="button" class="nav-item" data-section="projects">
+                    <span class="nav-item-label"><i class="fas fa-briefcase"></i> Projects</span>
+                </button>
+                <button type="button" class="nav-item" data-section="services">
+                    <span class="nav-item-label"><i class="fas fa-gears"></i> Services</span>
+                </button>
+                <button type="button" class="nav-item" data-section="resume">
+                    <span class="nav-item-label"><i class="fas fa-file-pdf"></i> Resume</span>
+                </button>
+                <button type="button" class="nav-item" data-section="messages">
+                    <span class="nav-item-label"><i class="fas fa-envelope"></i> Messages</span>
+                    <span id="unreadBadge" class="nav-badge" hidden>0</span>
+                </button>
+                <button type="button" class="nav-item" data-section="settings">
+                    <span class="nav-item-label"><i class="fas fa-sliders"></i> Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>Project: <strong>codewithgaliv</strong></div>
+                <div id="adminUidStatus" style="margin-top:0.25rem; word-break:break-all;"></div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="openSidebarBtn" class="menu-btn" aria-label="Open navigation">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageHeading">Overview</h1>
+                </div>
+                <div class="topbar-right">
+                    <span id="adminEmailDisplay" class="admin-email-chip"></span>
+                    <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                        <i class="fas fa-external-link-alt"></i> View Site
+                    </a>
+                    <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <main class="content-body">
+                <div id="globalAlert" class="alert alert-error" role="alert" hidden>
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <span id="globalAlertText"></span>
+                </div>
+
+                <!-- OVERVIEW -->
+                <section id="panel-overview" class="admin-panel">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fas fa-briefcase"></i></div>
+                            <div>
+                                <div id="kpiProjects" class="kpi-value">0</div>
+                                <div class="kpi-label">Projects</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fas fa-layer-group"></i></div>
+                            <div>
+                                <div id="kpiSkills" class="kpi-value">0</div>
+                                <div class="kpi-label">Skills</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fas fa-gears"></i></div>
+                            <div>
+                                <div id="kpiServices" class="kpi-value">0</div>
+                                <div class="kpi-label">Services</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fas fa-envelope-open-text"></i></div>
+                            <div>
+                                <div id="kpiUnreadMessages" class="kpi-value">0</div>
+                                <div id="kpiMessagesLabel" class="kpi-label">Messages (0 unread)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-compass"></i> Quick Navigation</h2>
+                        </div>
+                        <div class="form-actions" style="margin-top:0;">
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="profile">
+                                <i class="fas fa-user-pen"></i> Edit Profile &amp; About
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="skills">
+                                <i class="fas fa-layer-group"></i> Manage Skills
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="projects">
+                                <i class="fas fa-briefcase"></i> Manage Projects
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="services">
+                                <i class="fas fa-gears"></i> Manage Services
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="resume">
+                                <i class="fas fa-file-pdf"></i> Update Resume URL
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="messages">
+                                <i class="fas fa-envelope"></i> Review Messages
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="settings">
+                                <i class="fas fa-sliders"></i> Admin Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-database"></i> Portfolio Sync &amp; Initial Seed</h2>
+                            <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-rotate"></i> Refresh Data
+                            </button>
+                        </div>
+                        <p class="field-hint" style="font-size:0.92rem; margin-bottom:1rem;">
+                            Your public site keeps its static HTML content as a fallback whenever Firestore is empty or offline.
+                            If you have not populated Firestore yet, you can import your existing portfolio profile, 6 skills, 3 projects, and 6 services into Firestore with one click (only missing collections are seeded; existing records are never overwritten).
+                        </p>
+                        <div class="form-actions" style="margin-top:0;">
+                            <button type="button" id="seedDefaultsBtn" class="btn btn-primary">
+                                <i class="fas fa-wand-magic-sparkles"></i> Import Default Portfolio Content to Firestore
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROFILE & ABOUT -->
+                <section id="panel-profile" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Profile Photo Preview</h2>
+                        </div>
+                        <div class="media-preview-box">
+                            <img id="profileImagePreview" src="profile.jpg" alt="Profile preview" class="avatar-preview">
+                            <div style="flex:1; min-width:220px;">
+                                <p style="font-weight:600; font-size:0.95rem; margin-bottom:0.25rem;">External HTTPS Image URL or Local Asset</p>
+                                <p class="field-hint" style="font-size:0.86rem;">
+                                    Update the <strong>Profile Image URL</strong> field below with any public <code>https://</code> image link (or keep the bundled <code>profile.jpg</code>) and click <strong>Save Profile Changes</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Hero, About, Stats &amp; Contact Info</h2>
+                        </div>
+                        <form id="profileForm">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="profGreeting">Greeting</label>
+                                    <input id="profGreeting" type="text" maxlength="60" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profName">Full Name</label>
+                                    <input id="profName" type="text" maxlength="100" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profTitle">Role / Headline</label>
+                                    <input id="profTitle" type="text" maxlength="120" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profAboutHeading">About Heading</label>
+                                    <input id="profAboutHeading" type="text" maxlength="140" required>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="profDescription">Hero Description</label>
+                                    <textarea id="profDescription" rows="2" maxlength="600" required></textarea>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="profAboutBio1">About Paragraph 1</label>
+                                    <textarea id="profAboutBio1" rows="3" maxlength="1000" required></textarea>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="profAboutBio2">About Paragraph 2</label>
+                                    <textarea id="profAboutBio2" rows="3" maxlength="1000" required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profStatProjects">Stat: Projects Completed</label>
+                                    <input id="profStatProjects" type="text" maxlength="20" placeholder="10+" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profStatTech">Stat: Technologies</label>
+                                    <input id="profStatTech" type="text" maxlength="20" placeholder="5+" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profStatSatisfaction">Stat: Client Satisfaction</label>
+                                    <input id="profStatSatisfaction" type="text" maxlength="20" placeholder="100%" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profEmail">Public Email</label>
+                                    <input id="profEmail" type="email" maxlength="150" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profPhone">Public Phone</label>
+                                    <input id="profPhone" type="text" maxlength="40" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profLocation">Location</label>
+                                    <input id="profLocation" type="text" maxlength="120" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="profGithub">GitHub URL</label>
+                                    <input id="profGithub" type="url" maxlength="300" placeholder="https://github.com/mohdgaliv">
+                                </div>
+                                <div class="form-field">
+                                    <label for="profLinkedin">LinkedIn URL</label>
+                                    <input id="profLinkedin" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/...">
+                                </div>
+                                <div class="form-field">
+                                    <label for="profInstagram">Instagram URL</label>
+                                    <input id="profInstagram" type="url" maxlength="300" placeholder="https://www.instagram.com/...">
+                                </div>
+                                <div class="form-field">
+                                    <label for="profImageUrl">Profile Image URL</label>
+                                    <input id="profImageUrl" type="text" maxlength="1000" placeholder="https://... or profile.jpg">
+                                    <span class="field-hint">Use a public HTTPS image URL (<code>https://...</code>) or local fallback <code>profile.jpg</code>.</span>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" id="saveProfileBtn" class="btn btn-primary">
+                                    <i class="fas fa-floppy-disk"></i> Save Profile Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- SKILLS -->
+                <section id="panel-skills" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 id="skillFormTitle">Add New Skill</h2>
+                            <button type="button" id="cancelSkillEditBtn" class="btn btn-secondary btn-sm" hidden>Cancel Edit</button>
+                        </div>
+                        <form id="skillForm">
+                            <input type="hidden" id="skillEditId">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="skillName">Skill Name</label>
+                                    <input id="skillName" type="text" maxlength="60" placeholder="e.g., Python" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="skillPercentage">Proficiency (%)</label>
+                                    <input id="skillPercentage" type="number" min="0" max="100" placeholder="90" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="skillIconClass">Font Awesome Icon Class <span id="skillIconPreview" style="margin-left:0.4rem; color:var(--primary);"></span></label>
+                                    <input id="skillIconClass" type="text" maxlength="60" placeholder="fab fa-python" required>
+                                    <div class="icon-presets" data-target="skillIconClass" data-preview="skillIconPreview">
+                                        <button type="button" class="preset-btn" data-icon="fab fa-python"><i class="fab fa-python"></i> Python</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-brain"><i class="fas fa-brain"></i> ML/AI</button>
+                                        <button type="button" class="preset-btn" data-icon="fab fa-html5"><i class="fab fa-html5"></i> HTML</button>
+                                        <button type="button" class="preset-btn" data-icon="fab fa-css3-alt"><i class="fab fa-css3-alt"></i> CSS</button>
+                                        <button type="button" class="preset-btn" data-icon="fab fa-js"><i class="fab fa-js"></i> JS</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-database"><i class="fas fa-database"></i> Data</button>
+                                        <button type="button" class="preset-btn" data-icon="fab fa-react"><i class="fab fa-react"></i> React</button>
+                                        <button type="button" class="preset-btn" data-icon="fab fa-git-alt"><i class="fab fa-git-alt"></i> Git</button>
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <label for="skillOrder">Display Order</label>
+                                    <input id="skillOrder" type="number" min="0" max="10000" value="1" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" id="saveSkillBtn" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Save Skill
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Existing Skills</h2>
+                        </div>
+                        <div id="skillsList" class="item-grid"></div>
+                    </div>
+                </section>
+
+                <!-- PROJECTS -->
+                <section id="panel-projects" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 id="projectFormTitle">Add New Project</h2>
+                            <button type="button" id="cancelProjectEditBtn" class="btn btn-secondary btn-sm" hidden>Cancel Edit</button>
+                        </div>
+                        <form id="projectForm">
+                            <input type="hidden" id="projectEditId">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="projectTitle">Project Title</label>
+                                    <input id="projectTitle" type="text" maxlength="120" placeholder="Image Classification Model" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="projectUrl">Project Link (GitHub / Live URL)</label>
+                                    <input id="projectUrl" type="url" maxlength="500" placeholder="https://github.com/mohdgaliv" required>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="projectDescription">Description</label>
+                                    <textarea id="projectDescription" rows="3" maxlength="500" required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label for="projectTags">Tags (comma-separated, max 10)</label>
+                                    <input id="projectTags" type="text" placeholder="Python, ML, TensorFlow" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="projectOrder">Display Order</label>
+                                    <input id="projectOrder" type="number" min="0" max="10000" value="1" required>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="projectImageUrl">Project Image URL</label>
+                                    <input id="projectImageUrl" type="text" maxlength="1000" placeholder="https://... or p1.jpg" required>
+                                    <span class="field-hint">Use a public HTTPS image URL (<code>https://...</code>) or a local asset filename such as <code>p1.jpg</code>, <code>p2.jpg</code>, or <code>p4.jpg</code>.</span>
+                                </div>
+                                <div class="form-field full">
+                                    <div class="media-preview-box">
+                                        <img id="projectImagePreview" src="p1.jpg" alt="Project preview" class="project-preview">
+                                        <div style="flex:1; min-width:220px;">
+                                            <p style="font-weight:600; font-size:0.92rem; margin-bottom:0.2rem;">Live Thumbnail Preview</p>
+                                            <p class="field-hint">Updates automatically when you enter a valid HTTPS image URL or local asset path above.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" id="saveProjectBtn" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Save Project
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Existing Projects</h2>
+                        </div>
+                        <div id="projectsList" class="item-grid"></div>
+                    </div>
+                </section>
+
+                <!-- SERVICES -->
+                <section id="panel-services" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 id="serviceFormTitle">Add New Service</h2>
+                            <button type="button" id="cancelServiceEditBtn" class="btn btn-secondary btn-sm" hidden>Cancel Edit</button>
+                        </div>
+                        <form id="serviceForm">
+                            <input type="hidden" id="serviceEditId">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="serviceTitle">Service Title</label>
+                                    <input id="serviceTitle" type="text" maxlength="100" placeholder="Machine Learning" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="serviceOrder">Display Order</label>
+                                    <input id="serviceOrder" type="number" min="0" max="10000" value="1" required>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="serviceIconClass">Font Awesome Icon Class <span id="serviceIconPreview" style="margin-left:0.4rem; color:var(--primary);"></span></label>
+                                    <input id="serviceIconClass" type="text" maxlength="60" placeholder="fas fa-robot" required>
+                                    <div class="icon-presets" data-target="serviceIconClass" data-preview="serviceIconPreview">
+                                        <button type="button" class="preset-btn" data-icon="fas fa-robot"><i class="fas fa-robot"></i> Robot</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-code"><i class="fas fa-code"></i> Code</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-chart-line"><i class="fas fa-chart-line"></i> Analytics</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-mobile-alt"><i class="fas fa-mobile-alt"></i> Responsive</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-brain"><i class="fas fa-brain"></i> AI</button>
+                                        <button type="button" class="preset-btn" data-icon="fas fa-cogs"><i class="fas fa-cogs"></i> Custom</button>
+                                    </div>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="serviceDescription">Description</label>
+                                    <textarea id="serviceDescription" rows="3" maxlength="500" required></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" id="saveServiceBtn" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Save Service
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Existing Services</h2>
+                        </div>
+                        <div id="servicesList" class="item-grid"></div>
+                    </div>
+                </section>
+
+                <!-- RESUME -->
+                <section id="panel-resume" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Active Resume PDF</h2>
+                        </div>
+                        <p style="margin-bottom:0.75rem;">
+                            <strong>Current Active Resume:</strong> <span id="currentResumeName">resume.pdf.pdf</span>
+                        </p>
+                        <div class="form-actions" style="margin-top:0; margin-bottom:1.5rem;">
+                            <a id="viewResumeLink" href="resume.pdf.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                                <i class="fas fa-eye"></i> Preview Active Resume
+                            </a>
+                            <button type="button" id="resetResumeBtn" class="btn btn-danger btn-sm">
+                                <i class="fas fa-rotate-left"></i> Revert to Local Fallback (resume.pdf.pdf)
+                            </button>
+                        </div>
+
+                        <form id="resumeForm">
+                            <div class="form-grid">
+                                <div class="form-field full">
+                                    <label for="resumeUrlInput">Resume PDF URL</label>
+                                    <input id="resumeUrlInput" type="text" maxlength="1000" placeholder="https://example.com/Mohd_Galiv_Resume.pdf or resume.pdf.pdf" required>
+                                    <span class="field-hint">Enter a publicly accessible HTTPS PDF link (<code>https://...</code>) or keep the bundled local file <code>resume.pdf.pdf</code>.</span>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="resumeFileNameInput">Display Label (optional)</label>
+                                    <input id="resumeFileNameInput" type="text" maxlength="160" placeholder="Mohd_Galiv_Resume.pdf">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" id="saveResumeBtn" class="btn btn-primary">
+                                    <i class="fas fa-floppy-disk"></i> Save Resume URL
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- MESSAGES -->
+                <section id="panel-messages" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Contact Form Messages</h2>
+                            <div class="filter-tabs" role="tablist">
+                                <button type="button" class="filter-tab active" data-msg-filter="all">All</button>
+                                <button type="button" class="filter-tab" data-msg-filter="unread">Unread</button>
+                                <button type="button" class="filter-tab" data-msg-filter="read">Read</button>
+                            </div>
+                        </div>
+                        <div id="messagesList" class="message-list"></div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section id="panel-settings" class="admin-panel" hidden>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-user-shield"></i> Admin Account &amp; Session</h2>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label>Signed-in Email</label>
+                                <input id="settingsEmail" type="text" readonly>
+                            </div>
+                            <div class="form-field">
+                                <label>Firebase Auth UID</label>
+                                <input id="settingsUid" type="text" readonly>
+                            </div>
+                            <div class="form-field">
+                                <label>Authorization Role</label>
+                                <input type="text" value="admin (/admins/{uid})" readonly>
+                            </div>
+                            <div class="form-field">
+                                <label>Firebase Project &amp; Database</label>
+                                <input type="text" value="codewithgaliv (Firestore-Only / Spark Plan)" readonly>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                                <i class="fas fa-external-link-alt"></i> Open Public Portfolio
+                            </a>
+                            <button type="button" id="settingsLogoutBtn" class="btn btn-danger btn-sm">
+                                <i class="fas fa-right-from-bracket"></i> Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+        <div class="modal-box">
+            <h3 id="confirmModalTitle">Confirm Action</h3>
+            <p id="confirmModalMessage">Are you sure?</p>
+            <div class="modal-actions">
+                <button type="button" id="confirmCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+                <button type="button" id="confirmProceedBtn" class="btn btn-danger btn-sm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

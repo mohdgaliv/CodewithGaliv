@@ -39,7 +39,6 @@
                 <li><a href="#skills" class="nav-link">Skills</a></li>
                 <li><a href="#projects" class="nav-link">Projects</a></li>
                 <li><a href="#services" class="nav-link">Services</a></li>
-                <li><a href="python-course/index.html" class="nav-link">Learn</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li>
             </ul>
             <div class="hamburger" id="hamburger">
@@ -317,18 +316,19 @@
                 </div>
                 <form class="contact-form" id="contactForm">
                     <div class="form-group">
-                        <input type="text" placeholder="Your Name" required>
+                        <input id="contactName" name="name" type="text" placeholder="Your Name" maxlength="100" required>
                     </div>
                     <div class="form-group">
-                        <input type="email" placeholder="Your Email" required>
+                        <input id="contactEmail" name="email" type="email" placeholder="Your Email" maxlength="150" required>
                     </div>
                     <div class="form-group">
-                        <input type="text" placeholder="Subject" required>
+                        <input id="contactSubject" name="subject" type="text" placeholder="Subject" maxlength="150" required>
                     </div>
                     <div class="form-group">
-                        <textarea placeholder="Your Message" rows="5" required></textarea>
+                        <textarea id="contactMessage" name="message" placeholder="Your Message" rows="5" maxlength="2000" required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary">Send Message</button>
+                    <button type="submit" id="contactSubmitBtn" class="btn btn-primary">Send Message</button>
+                    <p id="contactFormStatus" class="form-status" aria-live="polite" hidden></p>
                 </form>
             </div>
         </div>
@@ -346,5 +346,6 @@
     </footer>
 
     <script src="main.js"></script>
+    <script type="module" src="portfolio-sync.js"></script>
 </body>
 </html>

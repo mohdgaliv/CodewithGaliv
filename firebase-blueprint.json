@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator allowlist record keyed by Firebase Auth UID. Managed strictly via Firebase Console or Admin SDK.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"], "maxLength": 16 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role"]
+    },
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Public portfolio hero, about, stats, contact info, social links, profile image URL, and resume PDF URL.",
+      "type": "object",
+      "properties": {
+        "greeting": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "aboutHeading": { "type": "string", "maxLength": 140 },
+        "aboutBio1": { "type": "string", "maxLength": 1000 },
+        "aboutBio2": { "type": "string", "maxLength": 1000 },
+        "statsProjects": { "type": "string", "maxLength": 20 },
+        "statsTechnologies": { "type": "string", "maxLength": 20 },
+        "statsSatisfaction": { "type": "string", "maxLength": 20 },
+        "profileImageUrl": { "type": "string", "maxLength": 1000 },
+        "resumeUrl": { "type": "string", "maxLength": 1000 },
+        "resumeFileName": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 120 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["greeting", "name", "title", "description", "aboutHeading", "aboutBio1", "aboutBio2", "statsProjects", "statsTechnologies", "statsSatisfaction", "email", "phone", "location"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Technical skill card with icon class, proficiency percentage, and display order.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "iconClass": { "type": "string", "maxLength": 60 },
+        "percentage": { "type": "number" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "iconClass", "percentage", "order"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project card with title, summary, image URL, external link, and technology tags.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "projectUrl": { "type": "string", "maxLength": 500 },
+        "tags": { "type": "array" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "imageUrl", "projectUrl", "tags", "order"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Service offering card with Font Awesome icon class, title, description, and display order.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 100 },
+        "iconClass": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 500 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "iconClass", "description", "order"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private visitor contact form submission readable and manageable exclusively by authorized admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin UID allowlist. Client writes are forbidden."
+    },
+    "/siteConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Singleton public portfolio configuration stored at /siteConfig/profile."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Publicly readable skill cards writable only by authorized admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publicly readable project cards writable only by authorized admins."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Publicly readable service cards writable only by authorized admins."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form messages. Public visitors may only create validated unread messages; only admins may read, update, or delete."
+    }
+  }
+}

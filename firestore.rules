@@ -1,0 +1,255 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Trusted Admin UID allowlist in /admins/{uid}.
+    // Verifies authentication, document existence, AND role == "admin".
+    // Client writes to /admins are completely disabled; records are added only via Firebase Console or Admin SDK.
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', '') == 'admin';
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 3
+        && val.size() <= 150
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= maxLen
+        && (
+          val.matches('^https://[^\\s]+$')
+          || (val.matches('^[a-zA-Z0-9_./-]+$') && !val.matches('^/.*') && !val.matches('.*\\.\\..*'))
+        );
+    }
+
+    function isOptionalSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (
+          val.size() == 0
+          || val.matches('^https://[^\\s]+$')
+          || (val.matches('^[a-zA-Z0-9_./-]+$') && !val.matches('^/.*') && !val.matches('.*\\.\\..*'))
+        );
+    }
+
+    function isValidIconClass(val) {
+      return val is string
+        && val.size() >= 3
+        && val.size() <= 60
+        && val.matches('^fa[bsrl]?\\s+fa-[a-z0-9-]+$');
+    }
+
+    function isValidTag(tag) {
+      return tag is string && tag.size() >= 1 && tag.size() <= 30;
+    }
+
+    function isValidTagsList(tags) {
+      return tags is list
+        && tags.size() <= 10
+        && (tags.size() <= 0 || isValidTag(tags[0]))
+        && (tags.size() <= 1 || isValidTag(tags[1]))
+        && (tags.size() <= 2 || isValidTag(tags[2]))
+        && (tags.size() <= 3 || isValidTag(tags[3]))
+        && (tags.size() <= 4 || isValidTag(tags[4]))
+        && (tags.size() <= 5 || isValidTag(tags[5]))
+        && (tags.size() <= 6 || isValidTag(tags[6]))
+        && (tags.size() <= 7 || isValidTag(tags[7]))
+        && (tags.size() <= 8 || isValidTag(tags[8]))
+        && (tags.size() <= 9 || isValidTag(tags[9]));
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'greeting', 'name', 'title', 'description',
+          'aboutHeading', 'aboutBio1', 'aboutBio2',
+          'statsProjects', 'statsTechnologies', 'statsSatisfaction',
+          'email', 'phone', 'location'
+        ])
+        && data.keys().hasOnly([
+          'greeting', 'name', 'title', 'description',
+          'aboutHeading', 'aboutBio1', 'aboutBio2',
+          'statsProjects', 'statsTechnologies', 'statsSatisfaction',
+          'profileImageUrl', 'profileImagePath',
+          'resumeUrl', 'resumePath', 'resumeFileName',
+          'email', 'phone', 'location',
+          'githubUrl', 'linkedinUrl', 'instagramUrl',
+          'updatedAt'
+        ])
+        && isNonEmptyStr(data.greeting, 60)
+        && isNonEmptyStr(data.name, 100)
+        && isNonEmptyStr(data.title, 120)
+        && isNonEmptyStr(data.description, 600)
+        && isNonEmptyStr(data.aboutHeading, 140)
+        && isNonEmptyStr(data.aboutBio1, 1000)
+        && isNonEmptyStr(data.aboutBio2, 1000)
+        && isNonEmptyStr(data.statsProjects, 20)
+        && isNonEmptyStr(data.statsTechnologies, 20)
+        && isNonEmptyStr(data.statsSatisfaction, 20)
+        && isValidEmail(data.email)
+        && isNonEmptyStr(data.phone, 40)
+        && isNonEmptyStr(data.location, 120)
+        && (!('profileImageUrl' in data) || isOptionalSafeUrl(data.profileImageUrl, 1000))
+        && (!('profileImagePath' in data) || isOptionalStr(data.profileImagePath, 300))
+        && (!('resumeUrl' in data) || isOptionalSafeUrl(data.resumeUrl, 1000))
+        && (!('resumePath' in data) || isOptionalStr(data.resumePath, 300))
+        && (!('resumeFileName' in data) || isOptionalStr(data.resumeFileName, 160))
+        && (!('githubUrl' in data) || isOptionalSafeUrl(data.githubUrl, 300))
+        && (!('linkedinUrl' in data) || isOptionalSafeUrl(data.linkedinUrl, 300))
+        && (!('instagramUrl' in data) || isOptionalSafeUrl(data.instagramUrl, 300))
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'iconClass', 'percentage', 'order'])
+        && data.keys().hasOnly(['name', 'iconClass', 'percentage', 'order', 'createdAt', 'updatedAt'])
+        && isNonEmptyStr(data.name, 60)
+        && isValidIconClass(data.iconClass)
+        && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'description', 'imageUrl', 'projectUrl', 'tags', 'order'])
+        && data.keys().hasOnly(['title', 'description', 'imageUrl', 'imagePath', 'projectUrl', 'tags', 'order', 'createdAt', 'updatedAt'])
+        && isNonEmptyStr(data.title, 120)
+        && isNonEmptyStr(data.description, 500)
+        && isSafeUrl(data.imageUrl, 1000)
+        && (!('imagePath' in data) || isOptionalStr(data.imagePath, 300))
+        && isSafeUrl(data.projectUrl, 500)
+        && isValidTagsList(data.tags)
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['title', 'iconClass', 'description', 'order'])
+        && data.keys().hasOnly(['title', 'iconClass', 'description', 'order', 'createdAt', 'updatedAt'])
+        && isNonEmptyStr(data.title, 100)
+        && isValidIconClass(data.iconClass)
+        && isNonEmptyStr(data.description, 500)
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidPublicMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && isNonEmptyStr(data.name, 100)
+        && isValidEmail(data.email)
+        && isNonEmptyStr(data.subject, 150)
+        && isNonEmptyStr(data.message, 2000)
+        && data.read == false
+        && data.createdAt == request.time;
+    }
+
+    function isValidMessageReadToggle(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && data.diff(existing()).affectedKeys().hasOnly(['read'])
+        && data.read is bool
+        && data.name == existing().name
+        && data.email == existing().email
+        && data.subject == existing().subject
+        && data.message == existing().message
+        && data.createdAt == existing().createdAt;
+    }
+
+    // 1. Admin Allowlist: signed-in users can only read their OWN uid doc; zero client writes.
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // 2. Singleton Site Profile
+    match /siteConfig/{docId} {
+      allow get: if docId == 'profile';
+      allow list: if false;
+      allow create: if docId == 'profile' && isAdmin() && isValidProfile(incoming());
+      allow update: if docId == 'profile' && isAdmin() && isValidProfile(incoming());
+      allow delete: if false;
+    }
+
+    // 3. Skills
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId);
+      allow list: if true;
+      allow create: if isValidId(skillId) && isAdmin() && isValidSkill(incoming())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow update: if isValidId(skillId) && isAdmin() && isValidSkill(incoming())
+        && (!('createdAt' in existing()) || (('createdAt' in incoming()) && incoming().createdAt == existing().createdAt));
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+
+    // 4. Projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow update: if isValidId(projectId) && isAdmin() && isValidProject(incoming())
+        && (!('createdAt' in existing()) || (('createdAt' in incoming()) && incoming().createdAt == existing().createdAt));
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // 5. Services
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isAdmin() && isValidService(incoming())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
+      allow update: if isValidId(serviceId) && isAdmin() && isValidService(incoming())
+        && (!('createdAt' in existing()) || (('createdAt' in incoming()) && incoming().createdAt == existing().createdAt));
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // 6. Private Contact Messages
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidPublicMessage(incoming());
+      allow update: if isValidId(messageId) && isAdmin() && isValidMessageReadToggle(incoming());
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+  }
+}

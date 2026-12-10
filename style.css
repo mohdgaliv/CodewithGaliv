@@ -717,4 +717,23 @@ html {
 @keyframes fadeTrail {
     to { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
     }
-    
+
+.form-status {
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.form-status.success {
+    background: #f0fff4;
+    color: #22543d;
+    border: 1px solid #9ae6b4;
+}
+
+.form-status.error {
+    background: #fff5f5;
+    color: #9b2c2c;
+    border: 1px solid #feb2b2;
+}
+
