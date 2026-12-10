@@ -3,8 +3,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { auth, db } from "./firebase-config.js";
+import { auth, verifyAdminAuthorization } from "./firebase-config.js";
 
 const form = document.getElementById("adminLoginForm");
 const emailInput = document.getElementById("adminEmail");
@@ -48,15 +47,30 @@ function setLoading(loading) {
   }
 }
 
-async function verifyAdminAllowance(user) {
-  try {
-    const adminSnap = await getDoc(doc(db, "admins", user.uid));
-    return adminSnap.exists() && adminSnap.data()?.role === "admin";
-  } catch (err) {
-    if (err?.code === "permission-denied") {
-      throw new Error("AUTH_DENIED_OR_RULES");
+function formatAuthorizationFailure(result) {
+  const uid = result?.diagnostics?.uid || "unknown";
+  const path = result?.diagnostics?.documentPath || `admins/${uid}`;
+  const projectId = result?.diagnostics?.projectId || "unknown";
+
+  switch (result?.reason) {
+    case "permission-denied":
+      return `Firestore permission denied while reading ${path} in project ${projectId}. Verify firestore.rules is deployed and allows signed-in users to read their own /admins/{uid} document.`;
+    case "missing-admin-doc":
+      return `Access denied. Authenticated UID "${uid}" has no document at ${path} in project ${projectId} (database: ${result?.diagnostics?.databaseId || "(default)"}). Check that the Document ID matches this exact UID.`;
+    case "invalid-role": {
+      const actualRole = result?.diagnostics?.role !== null
+        ? `"${result.diagnostics.role}"`
+        : result?.diagnostics?.roleType || "missing";
+      return `Access denied. Document ${path} exists, but its "role" field is ${actualRole} instead of exact string "admin".`;
     }
-    throw err;
+    case "project-mismatch":
+      return `Configuration error: Auth project (${result?.diagnostics?.authProjectId}) does not match Firestore project (${projectId}).`;
+    case "unavailable":
+      return "Cloud Firestore is unreachable or offline. Check your internet connection and try again.";
+    case "firestore-error":
+      return `Could not verify ${path} in Firestore (${result?.errorCode || "unknown error"}).`;
+    default:
+      return "Access denied. Your account is not authorized for administrative operations.";
   }
 }
 
@@ -74,15 +88,20 @@ function formatAuthError(err) {
   if (code === "auth/network-request-failed") {
     return "Network error. Check your internet connection and try again.";
   }
-  if (err?.message === "AUTH_DENIED_OR_RULES") {
-    return "Access denied. This account is not authorized in /admins/{uid}, or Firestore Rules have not been deployed yet.";
-  }
-  return "Sign-in failed. Please verify your Firebase configuration and try again.";
+  return "Sign-in failed. Please verify your Firebase credentials and configuration.";
 }
 
 const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get("reason") === "unauthorized") {
-  showError("Access denied. Your account is not authorized for administrative operations.");
+const reasonParam = urlParams.get("reason");
+if (reasonParam) {
+  const reasonMessages = {
+    "permission-denied": "Firestore permission denied while verifying admin access. Check deployed firestore.rules.",
+    "missing-admin-doc": "Access denied. No matching /admins/{uid} document was found for your authenticated UID.",
+    "invalid-role": "Access denied. Your /admins/{uid} document does not have role == \"admin\".",
+    "unavailable": "Unable to reach Cloud Firestore to verify your admin session. Please try again.",
+    "unauthorized": "Access denied. Your account is not authorized for administrative operations."
+  };
+  showError(reasonMessages[reasonParam] || reasonMessages.unauthorized);
 }
 
 togglePasswordBtn.addEventListener("click", () => {
@@ -101,15 +120,18 @@ onAuthStateChanged(auth, async (user) => {
   }
   showStatus("Active session detected. Verifying admin authorization...");
   try {
-    const authorized = await verifyAdminAllowance(user);
-    if (authorized) {
+    const authResult = await verifyAdminAuthorization(user);
+    if (isSigningIn) return;
+    if (authResult.authorized) {
       window.location.replace("admin.html");
       return;
     }
-    await signOut(auth);
+    await signOut(auth).catch(() => {});
+    if (isSigningIn) return;
     showStatus("");
-    showError("Access denied. This Firebase user UID is not in the /admins allowlist.");
+    showError(formatAuthorizationFailure(authResult));
   } catch (err) {
+    if (isSigningIn) return;
     await signOut(auth).catch(() => {});
     showStatus("");
     showError(formatAuthError(err));
@@ -133,11 +155,11 @@ form.addEventListener("submit", async (e) => {
 
   try {
     const cred = await signInWithEmailAndPassword(auth, email, password);
-    const authorized = await verifyAdminAllowance(cred.user);
+    const authResult = await verifyAdminAuthorization(cred.user);
 
-    if (!authorized) {
-      await signOut(auth);
-      showError("Access denied. Your Firebase UID is not authorized in /admins.");
+    if (!authResult.authorized) {
+      await signOut(auth).catch(() => {});
+      showError(formatAuthorizationFailure(authResult));
       return;
     }
 

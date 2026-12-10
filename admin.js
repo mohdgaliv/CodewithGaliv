@@ -15,7 +15,7 @@ import {
   setDoc,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { auth, db } from "./firebase-config.js";
+import { auth, db, verifyAdminAuthorization } from "./firebase-config.js";
 
 const DEFAULT_PROFILE = {
   greeting: "Hi, I'm",
@@ -1175,10 +1175,11 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    const adminSnap = await getDoc(doc(db, "admins", user.uid));
-    if (!adminSnap.exists() || adminSnap.data()?.role !== "admin") {
-      await signOut(auth);
-      window.location.replace("admin-login.html?reason=unauthorized");
+    const authResult = await verifyAdminAuthorization(user);
+    if (!authResult.authorized) {
+      await signOut(auth).catch(() => {});
+      const reason = encodeURIComponent(authResult.reason || "unauthorized");
+      window.location.replace(`admin-login.html?reason=${reason}`);
       return;
     }
 
