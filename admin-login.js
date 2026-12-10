@@ -3,7 +3,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
-import { auth, verifyAdminAuthorization } from "./firebase-config.js";
+import { auth, verifyAdminAuthorization } from "./firebase-config.js?v=2";
 
 const form = document.getElementById("adminLoginForm");
 const emailInput = document.getElementById("adminEmail");
@@ -70,7 +70,7 @@ function formatAuthorizationFailure(result) {
     case "firestore-error":
       return `Could not verify ${path} in Firestore (${result?.errorCode || "unknown error"}).`;
     default:
-      return "Access denied. Your account is not authorized for administrative operations.";
+      return `Access denied (${result?.reason || "unauthorized"}). Your account is not authorized for administrative operations.`;
   }
 }
 
@@ -98,7 +98,10 @@ if (reasonParam) {
     "permission-denied": "Firestore permission denied while verifying admin access. Check deployed firestore.rules.",
     "missing-admin-doc": "Access denied. No matching /admins/{uid} document was found for your authenticated UID.",
     "invalid-role": "Access denied. Your /admins/{uid} document does not have role == \"admin\".",
+    "project-mismatch": "Configuration error: Auth and Firestore Firebase project IDs do not match.",
     "unavailable": "Unable to reach Cloud Firestore to verify your admin session. Please try again.",
+    "firestore-error": "Unable to read /admins/{uid} from Firestore due to an unexpected database error.",
+    "unauthenticated": "Please sign in with an authorized Firebase admin account.",
     "unauthorized": "Access denied. Your account is not authorized for administrative operations."
   };
   showError(reasonMessages[reasonParam] || reasonMessages.unauthorized);

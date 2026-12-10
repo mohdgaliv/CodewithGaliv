@@ -8,7 +8,7 @@ import {
   query,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { db } from "./firebase-config.js";
+import { db } from "./firebase-config.js?v=2";
 
 function isSafeUrl(url) {
   if (!url || typeof url !== "string") return false;

@@ -15,7 +15,7 @@ import {
   setDoc,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { auth, db, verifyAdminAuthorization } from "./firebase-config.js";
+import { auth, db, verifyAdminAuthorization } from "./firebase-config.js?v=2";
 
 const DEFAULT_PROFILE = {
   greeting: "Hi, I'm",
