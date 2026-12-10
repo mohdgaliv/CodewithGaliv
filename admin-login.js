@@ -3,7 +3,7 @@ import {
   signInWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
-import { auth, verifyAdminAuthorization } from "./firebase-config.js?v=2";
+import { auth, verifyAdminAuthorization } from "./firebase-config.js?v=3";
 
 const form = document.getElementById("adminLoginForm");
 const emailInput = document.getElementById("adminEmail");

@@ -39,15 +39,29 @@
       },
       "required": ["greeting", "name", "title", "description", "aboutHeading", "aboutBio1", "aboutBio2", "statsProjects", "statsTechnologies", "statsSatisfaction", "email", "phone", "location"]
     },
+    "CmsMeta": {
+      "title": "CmsMeta",
+      "description": "Admin-only migration tracking flags stored at /siteConfig/cmsMeta.",
+      "type": "object",
+      "properties": {
+        "profileMigrated": { "type": "boolean" },
+        "skillsMigrated": { "type": "boolean" },
+        "projectsMigrated": { "type": "boolean" },
+        "servicesMigrated": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Skill": {
       "title": "Skill",
-      "description": "Technical skill card with icon class, proficiency percentage, and display order.",
+      "description": "Technical skill card with category, icon class, proficiency percentage, visibility, and display order.",
       "type": "object",
       "properties": {
         "name": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "maxLength": 60 },
         "iconClass": { "type": "string", "maxLength": 60 },
         "percentage": { "type": "number" },
         "order": { "type": "number" },
+        "visible": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -55,14 +69,23 @@
     },
     "Project": {
       "title": "Project",
-      "description": "Portfolio project card with title, summary, image URL, external link, and technology tags.",
+      "description": "Portfolio project card with short/detailed descriptions, HTTPS image & screenshots, GitHub/Live URLs, category, status, featured/published flags, tags, and order.",
       "type": "object",
       "properties": {
         "title": { "type": "string", "maxLength": 120 },
         "description": { "type": "string", "maxLength": 500 },
+        "shortDescription": { "type": "string", "maxLength": 500 },
+        "detailedDescription": { "type": "string", "maxLength": 3000 },
         "imageUrl": { "type": "string", "maxLength": 1000 },
+        "screenshotUrls": { "type": "array" },
         "projectUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "liveDemoUrl": { "type": "string", "maxLength": 500 },
         "tags": { "type": "array" },
+        "category": { "type": "string", "maxLength": 60 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Completed", "In Progress"] },
+        "published": { "type": "boolean" },
         "order": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -71,13 +94,14 @@
     },
     "Service": {
       "title": "Service",
-      "description": "Service offering card with Font Awesome icon class, title, description, and display order.",
+      "description": "Service offering card with Font Awesome icon class, title, description, active toggle, and display order.",
       "type": "object",
       "properties": {
         "title": { "type": "string", "maxLength": 100 },
         "iconClass": { "type": "string", "maxLength": 60 },
         "description": { "type": "string", "maxLength": 500 },
         "order": { "type": "number" },
+        "active": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

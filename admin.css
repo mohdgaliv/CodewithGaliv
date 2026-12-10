@@ -813,6 +813,390 @@ body {
     gap: 0.65rem;
 }
 
+.modal-box-lg {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.modal-box-md {
+    max-width: 560px;
+}
+
+.modal-header {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.modal-header h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.modal-close-btn {
+    background: #edf2f7;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--text-dark);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close-btn:hover {
+    background: #e2e8f0;
+}
+
+.modal-body {
+    padding: 1.35rem 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: #f8fafc;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* Status & Metadata Badges */
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+
+.badge-published { background: #f0fff4; color: #22543d; border-color: #9ae6b4; }
+.badge-draft { background: #fff5f5; color: #9b2c2c; border-color: #feb2b2; }
+.badge-featured { background: #fefcbf; color: #744210; border-color: #f6e05e; }
+.badge-completed { background: #ebf8ff; color: #2b6cb0; border-color: #bee3f8; }
+.badge-progress { background: #faf5ff; color: #553c9a; border-color: #d6bcfa; }
+.badge-neutral { background: #edf2f7; color: #4a5568; border-color: #cbd5e0; }
+.badge-hidden { background: #edf2f7; color: #718096; border-color: #cbd5e0; }
+
+/* Toolbars, Search & View Controls */
+.cms-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 1.15rem;
+}
+
+.cms-toolbar .search-box {
+    flex: 1 1 230px;
+    position: relative;
+}
+
+.cms-toolbar .search-box i {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 0.88rem;
+}
+
+.cms-toolbar .search-box input {
+    width: 100%;
+    padding: 0.6rem 0.85rem 0.6rem 2.25rem;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+}
+
+.cms-toolbar select {
+    padding: 0.6rem 0.8rem;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text-dark);
+}
+
+.view-toggle {
+    display: inline-flex;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.view-toggle button {
+    border: none;
+    background: transparent;
+    padding: 0.52rem 0.78rem;
+    font-size: 0.86rem;
+    cursor: pointer;
+    color: var(--text-light);
+    font-weight: 600;
+}
+
+.view-toggle button.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* Table View */
+.cms-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.cms-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+.cms-table th,
+.cms-table td {
+    padding: 0.82rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.cms-table th {
+    background: #f8fafc;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-light);
+    font-weight: 700;
+}
+
+.cms-table tr:last-child td {
+    border-bottom: none;
+}
+
+.table-thumb {
+    width: 56px;
+    height: 38px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #edf2f7;
+}
+
+/* Pagination */
+.pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text-light);
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Tag Chip Editor */
+.tag-editor-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.tag-editor-row input {
+    flex: 1;
+}
+
+.editable-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.55rem;
+}
+
+.editable-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #edf2f7;
+    color: var(--text-dark);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.editable-tag-chip button {
+    border: none;
+    background: none;
+    color: var(--text-light);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    padding: 0;
+}
+
+.editable-tag-chip button:hover {
+    color: var(--danger);
+}
+
+/* Toggle Switch Row */
+.toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding: 0.65rem 0.85rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-dark);
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+/* Screenshot Preview Strip */
+.screenshots-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.screenshot-mini {
+    width: 78px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #edf2f7;
+}
+
+/* Overview Search & Recent Activity */
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbff;
+    font-size: 0.88rem;
+}
+
+.activity-title {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.activity-meta {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    white-space: nowrap;
+}
+
+.search-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+}
+
+.search-result-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.search-result-btn:hover {
+    border-color: var(--primary);
+    background: #f8fafc;
+}
+
+.conflict-item {
+    padding: 0.85rem 1rem;
+    border: 1px solid #f6e05e;
+    background: #fffff0;
+    border-radius: 10px;
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+}
+
 .sidebar-backdrop {
     display: none;
 }
@@ -848,7 +1232,8 @@ body {
         justify-content: center;
     }
 
-    .form-grid {
+    .form-grid,
+    .overview-grid {
         grid-template-columns: 1fr;
     }
 
@@ -859,4 +1244,9 @@ body {
     .topbar {
         padding: 0.85rem 1rem;
     }
+
+    .modal-body {
+        padding: 1rem;
+    }
 }
+

@@ -95,6 +95,17 @@ service cloud.firestore {
         && (tags.size() <= 9 || isValidTag(tags[9]));
     }
 
+    function isValidScreenshotList(urls) {
+      return urls is list
+        && urls.size() <= 6
+        && (urls.size() <= 0 || isSafeUrl(urls[0], 1000))
+        && (urls.size() <= 1 || isSafeUrl(urls[1], 1000))
+        && (urls.size() <= 2 || isSafeUrl(urls[2], 1000))
+        && (urls.size() <= 3 || isSafeUrl(urls[3], 1000))
+        && (urls.size() <= 4 || isSafeUrl(urls[4], 1000))
+        && (urls.size() <= 5 || isSafeUrl(urls[5], 1000));
+    }
+
     function isValidProfile(data) {
       return data.keys().hasAll([
           'greeting', 'name', 'title', 'description',
@@ -136,26 +147,54 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt == request.time);
     }
 
+    function isValidCmsMeta(data) {
+      return data.keys().hasOnly([
+          'profileMigrated', 'skillsMigrated', 'projectsMigrated', 'servicesMigrated', 'updatedAt'
+        ])
+        && (!('profileMigrated' in data) || data.profileMigrated is bool)
+        && (!('skillsMigrated' in data) || data.skillsMigrated is bool)
+        && (!('projectsMigrated' in data) || data.projectsMigrated is bool)
+        && (!('servicesMigrated' in data) || data.servicesMigrated is bool)
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
     function isValidSkill(data) {
       return data.keys().hasAll(['name', 'iconClass', 'percentage', 'order'])
-        && data.keys().hasOnly(['name', 'iconClass', 'percentage', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'iconClass', 'percentage', 'order', 'visible', 'createdAt', 'updatedAt'])
         && isNonEmptyStr(data.name, 60)
+        && (!('category' in data) || isOptionalStr(data.category, 60))
         && isValidIconClass(data.iconClass)
         && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
         && data.order is number && data.order >= 0 && data.order <= 10000
+        && (!('visible' in data) || data.visible is bool)
         && (!('createdAt' in data) || data.createdAt is timestamp)
         && (!('updatedAt' in data) || data.updatedAt == request.time);
     }
 
     function isValidProject(data) {
       return data.keys().hasAll(['title', 'description', 'imageUrl', 'projectUrl', 'tags', 'order'])
-        && data.keys().hasOnly(['title', 'description', 'imageUrl', 'imagePath', 'projectUrl', 'tags', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'description', 'shortDescription', 'detailedDescription',
+          'imageUrl', 'imagePath', 'screenshotUrls',
+          'projectUrl', 'githubUrl', 'liveDemoUrl',
+          'tags', 'category', 'featured', 'status', 'published', 'order',
+          'createdAt', 'updatedAt'
+        ])
         && isNonEmptyStr(data.title, 120)
         && isNonEmptyStr(data.description, 500)
+        && (!('shortDescription' in data) || isOptionalStr(data.shortDescription, 500))
+        && (!('detailedDescription' in data) || isOptionalStr(data.detailedDescription, 3000))
         && isSafeUrl(data.imageUrl, 1000)
         && (!('imagePath' in data) || isOptionalStr(data.imagePath, 300))
+        && (!('screenshotUrls' in data) || isValidScreenshotList(data.screenshotUrls))
         && isSafeUrl(data.projectUrl, 500)
+        && (!('githubUrl' in data) || isOptionalSafeUrl(data.githubUrl, 500))
+        && (!('liveDemoUrl' in data) || isOptionalSafeUrl(data.liveDemoUrl, 500))
         && isValidTagsList(data.tags)
+        && (!('category' in data) || isOptionalStr(data.category, 60))
+        && (!('featured' in data) || data.featured is bool)
+        && (!('status' in data) || data.status in ['Completed', 'In Progress'])
+        && (!('published' in data) || data.published is bool)
         && data.order is number && data.order >= 0 && data.order <= 10000
         && (!('createdAt' in data) || data.createdAt is timestamp)
         && (!('updatedAt' in data) || data.updatedAt == request.time);
@@ -163,11 +202,12 @@ service cloud.firestore {
 
     function isValidService(data) {
       return data.keys().hasAll(['title', 'iconClass', 'description', 'order'])
-        && data.keys().hasOnly(['title', 'iconClass', 'description', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'iconClass', 'description', 'order', 'active', 'createdAt', 'updatedAt'])
         && isNonEmptyStr(data.title, 100)
         && isValidIconClass(data.iconClass)
         && isNonEmptyStr(data.description, 500)
         && data.order is number && data.order >= 0 && data.order <= 10000
+        && (!('active' in data) || data.active is bool)
         && (!('createdAt' in data) || data.createdAt is timestamp)
         && (!('updatedAt' in data) || data.updatedAt == request.time);
     }
@@ -201,12 +241,18 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // 2. Singleton Site Profile
+    // 2. Singleton Site Profile & Admin-Only Migration Metadata
     match /siteConfig/{docId} {
-      allow get: if docId == 'profile';
+      allow get: if docId == 'profile' || (docId == 'cmsMeta' && isAdmin());
       allow list: if false;
-      allow create: if docId == 'profile' && isAdmin() && isValidProfile(incoming());
-      allow update: if docId == 'profile' && isAdmin() && isValidProfile(incoming());
+      allow create: if isAdmin() && (
+        (docId == 'profile' && isValidProfile(incoming()))
+        || (docId == 'cmsMeta' && isValidCmsMeta(incoming()))
+      );
+      allow update: if isAdmin() && (
+        (docId == 'profile' && isValidProfile(incoming()))
+        || (docId == 'cmsMeta' && isValidCmsMeta(incoming()))
+      );
       allow delete: if false;
     }
 

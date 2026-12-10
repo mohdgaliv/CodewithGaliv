@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Dashboard | Galiv.tech</title>
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="admin.css?v=3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -93,76 +93,109 @@
                         <div class="kpi-card">
                             <div class="kpi-icon"><i class="fas fa-briefcase"></i></div>
                             <div>
-                                <div id="kpiProjects" class="kpi-value">0</div>
-                                <div class="kpi-label">Projects</div>
+                                <div id="kpiTotalProjects" class="kpi-value">0</div>
+                                <div id="kpiProjectsMeta" class="kpi-label">Total Projects</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fas fa-globe"></i></div>
+                            <div>
+                                <div id="kpiPublishedProjects" class="kpi-value">0</div>
+                                <div class="kpi-label">Published Projects</div>
                             </div>
                         </div>
                         <div class="kpi-card">
                             <div class="kpi-icon"><i class="fas fa-layer-group"></i></div>
                             <div>
                                 <div id="kpiSkills" class="kpi-value">0</div>
-                                <div class="kpi-label">Skills</div>
+                                <div id="kpiSkillsMeta" class="kpi-label">Total Skills</div>
                             </div>
                         </div>
                         <div class="kpi-card">
                             <div class="kpi-icon"><i class="fas fa-gears"></i></div>
                             <div>
                                 <div id="kpiServices" class="kpi-value">0</div>
-                                <div class="kpi-label">Services</div>
+                                <div id="kpiServicesMeta" class="kpi-label">Services</div>
                             </div>
                         </div>
                         <div class="kpi-card">
                             <div class="kpi-icon"><i class="fas fa-envelope-open-text"></i></div>
                             <div>
                                 <div id="kpiUnreadMessages" class="kpi-value">0</div>
-                                <div id="kpiMessagesLabel" class="kpi-label">Messages (0 unread)</div>
+                                <div id="kpiMessagesLabel" class="kpi-label">Unread Messages</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><i class="fas fa-file-pdf"></i></div>
+                            <div>
+                                <div id="kpiResumeStatus" class="kpi-value" style="font-size:1.1rem;">Local PDF</div>
+                                <div id="kpiResumeName" class="kpi-label">resume.pdf.pdf</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="card">
                         <div class="card-header">
-                            <h2><i class="fas fa-compass"></i> Quick Navigation</h2>
+                            <h2><i class="fas fa-magnifying-glass"></i> Global CMS Search</h2>
                         </div>
-                        <div class="form-actions" style="margin-top:0;">
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="profile">
-                                <i class="fas fa-user-pen"></i> Edit Profile &amp; About
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="skills">
-                                <i class="fas fa-layer-group"></i> Manage Skills
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="projects">
-                                <i class="fas fa-briefcase"></i> Manage Projects
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="services">
-                                <i class="fas fa-gears"></i> Manage Services
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="resume">
-                                <i class="fas fa-file-pdf"></i> Update Resume URL
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="messages">
-                                <i class="fas fa-envelope"></i> Review Messages
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" data-nav-target="settings">
-                                <i class="fas fa-sliders"></i> Admin Settings
-                            </button>
+                        <div class="cms-toolbar" style="margin-bottom:0;">
+                            <div class="search-box">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input id="overviewSearchInput" type="search" placeholder="Search projects, skills, services, or contact messages...">
+                            </div>
+                        </div>
+                        <div id="overviewSearchResults" class="search-results-list" hidden></div>
+                    </div>
+
+                    <div class="overview-grid">
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="card-header">
+                                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                            </div>
+                            <div class="form-actions" style="margin-top:0;">
+                                <button type="button" id="quickAddProjectBtn" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Add New Project
+                                </button>
+                                <button type="button" id="quickAddSkillBtn" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Add New Skill
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" data-nav-target="profile">
+                                    <i class="fas fa-user-pen"></i> Edit Profile
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" data-nav-target="services">
+                                    <i class="fas fa-gears"></i> Services
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" data-nav-target="resume">
+                                    <i class="fas fa-file-pdf"></i> Resume URL
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" data-nav-target="messages">
+                                    <i class="fas fa-envelope"></i> Messages
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="card-header">
+                                <h2><i class="fas fa-clock-rotate-left"></i> Recent Activity</h2>
+                            </div>
+                            <div id="recentActivityList" class="activity-list"></div>
                         </div>
                     </div>
 
                     <div class="card">
                         <div class="card-header">
-                            <h2><i class="fas fa-database"></i> Portfolio Sync &amp; Initial Seed</h2>
+                            <h2><i class="fas fa-database"></i> Portfolio Sync &amp; Static Migration</h2>
                             <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">
                                 <i class="fas fa-rotate"></i> Refresh Data
                             </button>
                         </div>
-                        <p class="field-hint" style="font-size:0.92rem; margin-bottom:1rem;">
-                            Your public site keeps its static HTML content as a fallback whenever Firestore is empty or offline.
-                            If you have not populated Firestore yet, you can import your existing portfolio profile, 6 skills, 3 projects, and 6 services into Firestore with one click (only missing collections are seeded; existing records are never overwritten).
+                        <p id="migrationStatusSummary" class="field-hint" style="font-size:0.92rem; margin-bottom:1rem;">
+                            Checking static portfolio sync status...
                         </p>
-                        <div class="form-actions" style="margin-top:0;">
-                            <button type="button" id="seedDefaultsBtn" class="btn btn-primary">
-                                <i class="fas fa-wand-magic-sparkles"></i> Import Default Portfolio Content to Firestore
+                        <div id="migrationConflictBox" hidden></div>
+                        <div class="form-actions" style="margin-top:0.75rem;">
+                            <button type="button" id="seedDefaultsBtn" class="btn btn-outline">
+                                <i class="fas fa-wand-magic-sparkles"></i> Sync Missing Static Portfolio Records
                             </button>
                         </div>
                     </div>
@@ -274,52 +307,42 @@
                 <section id="panel-skills" class="admin-panel" hidden>
                     <div class="card">
                         <div class="card-header">
-                            <h2 id="skillFormTitle">Add New Skill</h2>
-                            <button type="button" id="cancelSkillEditBtn" class="btn btn-secondary btn-sm" hidden>Cancel Edit</button>
-                        </div>
-                        <form id="skillForm">
-                            <input type="hidden" id="skillEditId">
-                            <div class="form-grid">
-                                <div class="form-field">
-                                    <label for="skillName">Skill Name</label>
-                                    <input id="skillName" type="text" maxlength="60" placeholder="e.g., Python" required>
-                                </div>
-                                <div class="form-field">
-                                    <label for="skillPercentage">Proficiency (%)</label>
-                                    <input id="skillPercentage" type="number" min="0" max="100" placeholder="90" required>
-                                </div>
-                                <div class="form-field">
-                                    <label for="skillIconClass">Font Awesome Icon Class <span id="skillIconPreview" style="margin-left:0.4rem; color:var(--primary);"></span></label>
-                                    <input id="skillIconClass" type="text" maxlength="60" placeholder="fab fa-python" required>
-                                    <div class="icon-presets" data-target="skillIconClass" data-preview="skillIconPreview">
-                                        <button type="button" class="preset-btn" data-icon="fab fa-python"><i class="fab fa-python"></i> Python</button>
-                                        <button type="button" class="preset-btn" data-icon="fas fa-brain"><i class="fas fa-brain"></i> ML/AI</button>
-                                        <button type="button" class="preset-btn" data-icon="fab fa-html5"><i class="fab fa-html5"></i> HTML</button>
-                                        <button type="button" class="preset-btn" data-icon="fab fa-css3-alt"><i class="fab fa-css3-alt"></i> CSS</button>
-                                        <button type="button" class="preset-btn" data-icon="fab fa-js"><i class="fab fa-js"></i> JS</button>
-                                        <button type="button" class="preset-btn" data-icon="fas fa-database"><i class="fas fa-database"></i> Data</button>
-                                        <button type="button" class="preset-btn" data-icon="fab fa-react"><i class="fab fa-react"></i> React</button>
-                                        <button type="button" class="preset-btn" data-icon="fab fa-git-alt"><i class="fab fa-git-alt"></i> Git</button>
-                                    </div>
-                                </div>
-                                <div class="form-field">
-                                    <label for="skillOrder">Display Order</label>
-                                    <input id="skillOrder" type="number" min="0" max="10000" value="1" required>
-                                </div>
+                            <div>
+                                <h2>Technical Skills</h2>
+                                <p id="skillsSummaryText" class="field-hint">Manage skills, categories, order, and public visibility.</p>
                             </div>
-                            <div class="form-actions">
-                                <button type="submit" id="saveSkillBtn" class="btn btn-primary">
-                                    <i class="fas fa-plus"></i> Save Skill
+                            <div class="form-actions" style="margin-top:0;">
+                                <button type="button" id="syncSkillsBtn" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-rotate"></i> Sync Static Skills
+                                </button>
+                                <button type="button" id="openAddSkillBtn" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Add New Skill
                                 </button>
                             </div>
-                        </form>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-header">
-                            <h2>Existing Skills</h2>
                         </div>
+
+                        <div class="cms-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input id="skillSearchInput" type="search" placeholder="Search skills or category...">
+                            </div>
+                            <select id="skillCategoryFilter" aria-label="Filter skills by category">
+                                <option value="all">All Categories</option>
+                            </select>
+                            <select id="skillVisibilityFilter" aria-label="Filter skills by visibility">
+                                <option value="all">All Visibility</option>
+                                <option value="visible">Visible on Portfolio</option>
+                                <option value="hidden">Hidden</option>
+                            </select>
+                        </div>
+
                         <div id="skillsList" class="item-grid"></div>
+                        <div id="skillsEmptyState" class="empty-state" hidden>
+                            <p style="margin-bottom:0.85rem;">No skills match your current view.</p>
+                            <button type="button" id="skillsEmptyAddBtn" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Add New Skill
+                            </button>
+                        </div>
                     </div>
                 </section>
 
@@ -327,60 +350,72 @@
                 <section id="panel-projects" class="admin-panel" hidden>
                     <div class="card">
                         <div class="card-header">
-                            <h2 id="projectFormTitle">Add New Project</h2>
-                            <button type="button" id="cancelProjectEditBtn" class="btn btn-secondary btn-sm" hidden>Cancel Edit</button>
-                        </div>
-                        <form id="projectForm">
-                            <input type="hidden" id="projectEditId">
-                            <div class="form-grid">
-                                <div class="form-field">
-                                    <label for="projectTitle">Project Title</label>
-                                    <input id="projectTitle" type="text" maxlength="120" placeholder="Image Classification Model" required>
-                                </div>
-                                <div class="form-field">
-                                    <label for="projectUrl">Project Link (GitHub / Live URL)</label>
-                                    <input id="projectUrl" type="url" maxlength="500" placeholder="https://github.com/mohdgaliv" required>
-                                </div>
-                                <div class="form-field full">
-                                    <label for="projectDescription">Description</label>
-                                    <textarea id="projectDescription" rows="3" maxlength="500" required></textarea>
-                                </div>
-                                <div class="form-field">
-                                    <label for="projectTags">Tags (comma-separated, max 10)</label>
-                                    <input id="projectTags" type="text" placeholder="Python, ML, TensorFlow" required>
-                                </div>
-                                <div class="form-field">
-                                    <label for="projectOrder">Display Order</label>
-                                    <input id="projectOrder" type="number" min="0" max="10000" value="1" required>
-                                </div>
-                                <div class="form-field full">
-                                    <label for="projectImageUrl">Project Image URL</label>
-                                    <input id="projectImageUrl" type="text" maxlength="1000" placeholder="https://... or p1.jpg" required>
-                                    <span class="field-hint">Use a public HTTPS image URL (<code>https://...</code>) or a local asset filename such as <code>p1.jpg</code>, <code>p2.jpg</code>, or <code>p4.jpg</code>.</span>
-                                </div>
-                                <div class="form-field full">
-                                    <div class="media-preview-box">
-                                        <img id="projectImagePreview" src="p1.jpg" alt="Project preview" class="project-preview">
-                                        <div style="flex:1; min-width:220px;">
-                                            <p style="font-weight:600; font-size:0.92rem; margin-bottom:0.2rem;">Live Thumbnail Preview</p>
-                                            <p class="field-hint">Updates automatically when you enter a valid HTTPS image URL or local asset path above.</p>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div>
+                                <h2>Portfolio Projects</h2>
+                                <p id="projectsSummaryText" class="field-hint">Manage every project without overwriting existing work.</p>
                             </div>
-                            <div class="form-actions">
-                                <button type="submit" id="saveProjectBtn" class="btn btn-primary">
-                                    <i class="fas fa-plus"></i> Save Project
+                            <div class="form-actions" style="margin-top:0;">
+                                <button type="button" id="syncProjectsBtn" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-rotate"></i> Sync Static Projects
+                                </button>
+                                <button type="button" id="openAddProjectBtn" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Add New Project
                                 </button>
                             </div>
-                        </form>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-header">
-                            <h2>Existing Projects</h2>
                         </div>
-                        <div id="projectsList" class="item-grid"></div>
+
+                        <div id="projectMigrationConflictBanner" class="alert alert-warning" hidden></div>
+
+                        <div class="cms-toolbar">
+                            <div class="search-box">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input id="projectSearchInput" type="search" placeholder="Search by title, description, tags, or category...">
+                            </div>
+                            <select id="projectCategoryFilter" aria-label="Filter projects by category">
+                                <option value="all">All Categories</option>
+                            </select>
+                            <select id="projectStatusFilter" aria-label="Filter projects by status">
+                                <option value="all">All Statuses</option>
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                                <option value="featured">Featured</option>
+                                <option value="Completed">Completed</option>
+                                <option value="In Progress">In Progress</option>
+                            </select>
+                            <select id="projectSortSelect" aria-label="Sort projects">
+                                <option value="order">Sort: Display Order</option>
+                                <option value="newest">Sort: Newest Updated</option>
+                                <option value="oldest">Sort: Oldest Created</option>
+                                <option value="title">Sort: Title (A–Z)</option>
+                            </select>
+                            <div class="view-toggle" role="group" aria-label="Projects layout toggle">
+                                <button type="button" id="projectViewCardsBtn" class="active" title="Card view"><i class="fas fa-grip"></i></button>
+                                <button type="button" id="projectViewTableBtn" title="Table view"><i class="fas fa-table-list"></i></button>
+                            </div>
+                        </div>
+
+                        <div id="projectsList"></div>
+
+                        <div id="projectsEmptyState" class="empty-state" hidden>
+                            <p id="projectsEmptyText" style="margin-bottom:0.85rem;">No projects found.</p>
+                            <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+                                <button type="button" id="projectsEmptyAddBtn" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus"></i> Add New Project
+                                </button>
+                                <button type="button" id="projectsEmptyResetBtn" class="btn btn-secondary btn-sm" hidden>
+                                    Clear Filters
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="projectsPagination" class="pagination-bar" hidden>
+                            <span id="projectsPaginationInfo">Showing 0 of 0 projects</span>
+                            <div class="pagination-controls">
+                                <button type="button" id="projectsPrevBtn" class="btn btn-secondary btn-sm">Previous</button>
+                                <span id="projectsPageInfo">Page 1 of 1</span>
+                                <button type="button" id="projectsNextBtn" class="btn btn-secondary btn-sm">Next</button>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -417,6 +452,14 @@
                                 <div class="form-field full">
                                     <label for="serviceDescription">Description</label>
                                     <textarea id="serviceDescription" rows="3" maxlength="500" required></textarea>
+                                </div>
+                                <div class="form-field full">
+                                    <div class="toggle-row">
+                                        <label class="checkbox-label">
+                                            <input id="serviceActive" type="checkbox" checked>
+                                            <span>Active on Public Portfolio</span>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                             <div class="form-actions">
@@ -527,6 +570,188 @@
         </div>
     </div>
 
+    <!-- Add / Edit Project Modal -->
+    <div id="projectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" hidden>
+        <div class="modal-box-lg">
+            <div class="modal-header">
+                <h3 id="projectModalTitle">Add New Project</h3>
+                <button type="button" id="closeProjectModalBtn" class="modal-close-btn" aria-label="Close project modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="projectForm" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+                <input type="hidden" id="projectEditId">
+                <div class="modal-body">
+                    <div id="projectMetaInfo" class="field-hint" style="margin-bottom:1rem; padding:0.55rem 0.75rem; background:#f8fafc; border-radius:8px; border:1px solid var(--border);" hidden></div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="projectTitle">Project Title *</label>
+                            <input id="projectTitle" type="text" maxlength="120" placeholder="Image Classification Model" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="projectCategory">Category</label>
+                            <input id="projectCategory" type="text" list="projectCategorySuggestions" maxlength="60" placeholder="AI / Machine Learning">
+                            <datalist id="projectCategorySuggestions">
+                                <option value="AI / Machine Learning"></option>
+                                <option value="Web Development"></option>
+                                <option value="Data Science"></option>
+                                <option value="Full Stack"></option>
+                                <option value="Automation"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-field">
+                            <label for="projectStatus">Status</label>
+                            <select id="projectStatus">
+                                <option value="Completed">Completed</option>
+                                <option value="In Progress">In Progress</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="projectOrder">Display Order</label>
+                            <input id="projectOrder" type="number" min="0" max="10000" value="1" required>
+                        </div>
+                        <div class="form-field full">
+                            <label for="projectShortDescription">Short Summary *</label>
+                            <textarea id="projectShortDescription" rows="2" maxlength="500" placeholder="Concise summary displayed on the portfolio card." required></textarea>
+                        </div>
+                        <div class="form-field full">
+                            <label for="projectDetailedDescription">Detailed Description</label>
+                            <textarea id="projectDetailedDescription" rows="4" maxlength="3000" placeholder="Architecture, methodology, results, or key implementation notes..."></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label for="projectGithubUrl">GitHub Repository URL</label>
+                            <input id="projectGithubUrl" type="url" maxlength="500" placeholder="https://github.com/mohdgaliv/...">
+                        </div>
+                        <div class="form-field">
+                            <label for="projectLiveDemoUrl">Live Demo URL</label>
+                            <input id="projectLiveDemoUrl" type="url" maxlength="500" placeholder="https://...">
+                        </div>
+                        <div class="form-field full">
+                            <span class="field-hint">Provide at least one valid <code>https://</code> GitHub URL or Live Demo URL.</span>
+                        </div>
+                        <div class="form-field full">
+                            <label>Technologies / Tags (max 10)</label>
+                            <div class="tag-editor-row">
+                                <input id="projectTagInput" type="text" maxlength="30" placeholder="Type a tag (e.g., Python) and press Enter or Add">
+                                <button type="button" id="addProjectTagBtn" class="btn btn-outline btn-sm">Add Tag</button>
+                            </div>
+                            <div id="projectTagsChips" class="editable-tags"></div>
+                        </div>
+                        <div class="form-field full">
+                            <label for="projectImageUrl">Primary Cover Image URL *</label>
+                            <input id="projectImageUrl" type="text" maxlength="1000" placeholder="https://... or p1.jpg" required>
+                            <span class="field-hint">Use a public HTTPS image URL (<code>https://...</code>) or local asset path (e.g., <code>p1.jpg</code>, <code>p2.jpg</code>, <code>p4.jpg</code>).</span>
+                        </div>
+                        <div class="form-field full">
+                            <div class="media-preview-box">
+                                <img id="projectImagePreview" src="p1.jpg" alt="Project cover preview" class="project-preview">
+                                <div style="flex:1; min-width:200px;">
+                                    <p style="font-weight:600; font-size:0.9rem; margin-bottom:0.2rem;">Cover Thumbnail Preview</p>
+                                    <p class="field-hint">Updates live as you edit the image URL above.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-field full">
+                            <label for="projectScreenshotUrls">Additional Screenshot URLs (optional, one per line or comma-separated, max 6)</label>
+                            <textarea id="projectScreenshotUrls" rows="2" placeholder="https://example.com/screen1.png&#10;https://example.com/screen2.png"></textarea>
+                            <div id="projectScreenshotsPreview" class="screenshots-strip" hidden></div>
+                        </div>
+                        <div class="form-field full">
+                            <div class="toggle-row">
+                                <label class="checkbox-label">
+                                    <input id="projectPublished" type="checkbox" checked>
+                                    <span>Published on Public Portfolio (unchecked = Draft)</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input id="projectFeatured" type="checkbox">
+                                    <span>Featured Project</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelProjectModalBtn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="saveProjectBtn" class="btn btn-primary">
+                        <i class="fas fa-floppy-disk"></i> Save Project
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add / Edit Skill Modal -->
+    <div id="skillModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="skillModalTitle" hidden>
+        <div class="modal-box-lg modal-box-md">
+            <div class="modal-header">
+                <h3 id="skillModalTitle">Add New Skill</h3>
+                <button type="button" id="closeSkillModalBtn" class="modal-close-btn" aria-label="Close skill modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="skillForm" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+                <input type="hidden" id="skillEditId">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="skillName">Skill Name *</label>
+                            <input id="skillName" type="text" maxlength="60" placeholder="e.g., Python" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="skillCategory">Category</label>
+                            <input id="skillCategory" type="text" list="skillCategorySuggestions" maxlength="60" placeholder="Programming">
+                            <datalist id="skillCategorySuggestions">
+                                <option value="Programming"></option>
+                                <option value="AI/ML"></option>
+                                <option value="Web Development"></option>
+                                <option value="Data Science"></option>
+                                <option value="Database"></option>
+                                <option value="Tools"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-field">
+                            <label for="skillPercentage">Proficiency (%) *</label>
+                            <input id="skillPercentage" type="number" min="0" max="100" placeholder="90" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="skillOrder">Display Order *</label>
+                            <input id="skillOrder" type="number" min="0" max="10000" value="1" required>
+                        </div>
+                        <div class="form-field full">
+                            <label for="skillIconClass">Font Awesome Icon Class * <span id="skillIconPreview" style="margin-left:0.4rem; color:var(--primary);"></span></label>
+                            <input id="skillIconClass" type="text" maxlength="60" placeholder="fab fa-python" required>
+                            <div class="icon-presets" data-target="skillIconClass" data-preview="skillIconPreview">
+                                <button type="button" class="preset-btn" data-icon="fab fa-python"><i class="fab fa-python"></i> Python</button>
+                                <button type="button" class="preset-btn" data-icon="fas fa-brain"><i class="fas fa-brain"></i> ML/AI</button>
+                                <button type="button" class="preset-btn" data-icon="fab fa-html5"><i class="fab fa-html5"></i> HTML</button>
+                                <button type="button" class="preset-btn" data-icon="fab fa-css3-alt"><i class="fab fa-css3-alt"></i> CSS</button>
+                                <button type="button" class="preset-btn" data-icon="fab fa-js"><i class="fab fa-js"></i> JS</button>
+                                <button type="button" class="preset-btn" data-icon="fas fa-database"><i class="fas fa-database"></i> Data</button>
+                                <button type="button" class="preset-btn" data-icon="fab fa-react"><i class="fab fa-react"></i> React</button>
+                                <button type="button" class="preset-btn" data-icon="fab fa-git-alt"><i class="fab fa-git-alt"></i> Git</button>
+                            </div>
+                        </div>
+                        <div class="form-field full">
+                            <div class="toggle-row">
+                                <label class="checkbox-label">
+                                    <input id="skillVisible" type="checkbox" checked>
+                                    <span>Visible on Public Portfolio</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelSkillModalBtn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="saveSkillBtn" class="btn btn-primary">
+                        <i class="fas fa-floppy-disk"></i> Save Skill
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Confirmation Modal -->
     <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
         <div class="modal-box">
@@ -541,6 +766,6 @@
 
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <script type="module" src="admin.js?v=2"></script>
+    <script type="module" src="admin.js?v=3"></script>
 </body>
 </html>

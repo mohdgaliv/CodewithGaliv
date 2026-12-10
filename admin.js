@@ -15,7 +15,7 @@ import {
   setDoc,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { auth, db, verifyAdminAuthorization } from "./firebase-config.js?v=2";
+import { auth, db, verifyAdminAuthorization } from "./firebase-config.js?v=3";
 
 const DEFAULT_PROFILE = {
   greeting: "Hi, I'm",
@@ -40,62 +40,112 @@ const DEFAULT_PROFILE = {
 };
 
 const DEFAULT_SKILLS = [
-  { name: "Python", iconClass: "fab fa-python", percentage: 90, order: 1 },
-  { name: "Machine Learning", iconClass: "fas fa-brain", percentage: 85, order: 2 },
-  { name: "HTML", iconClass: "fab fa-html5", percentage: 95, order: 3 },
-  { name: "CSS", iconClass: "fab fa-css3-alt", percentage: 90, order: 4 },
-  { name: "JavaScript", iconClass: "fab fa-js", percentage: 85, order: 5 },
-  { name: "Data Science", iconClass: "fas fa-database", percentage: 80, order: 6 }
+  { id: "default-python", name: "Python", category: "Programming", iconClass: "fab fa-python", percentage: 90, order: 1, visible: true },
+  { id: "default-machine-learning", name: "Machine Learning", category: "AI/ML", iconClass: "fas fa-brain", percentage: 85, order: 2, visible: true },
+  { id: "default-html", name: "HTML", category: "Web Development", iconClass: "fab fa-html5", percentage: 95, order: 3, visible: true },
+  { id: "default-css", name: "CSS", category: "Web Development", iconClass: "fab fa-css3-alt", percentage: 90, order: 4, visible: true },
+  { id: "default-javascript", name: "JavaScript", category: "Programming", iconClass: "fab fa-js", percentage: 85, order: 5, visible: true },
+  { id: "default-data-science", name: "Data Science", category: "AI/ML", iconClass: "fas fa-database", percentage: 80, order: 6, visible: true }
 ];
 
 const DEFAULT_PROJECTS = [
   {
+    id: "default-image-classification-model",
     title: "Image Classification Model",
     description: "Deep learning model for image classification using TensorFlow and Keras",
+    shortDescription: "Deep learning model for image classification using TensorFlow and Keras",
+    detailedDescription: "Deep learning model for image classification using TensorFlow and Keras.",
     imageUrl: "p1.jpg",
+    screenshotUrls: [],
     projectUrl: "https://github.com/mohdgaliv",
+    githubUrl: "https://github.com/mohdgaliv",
+    liveDemoUrl: "",
     tags: ["Python", "ML", "TensorFlow"],
+    category: "AI / Machine Learning",
+    featured: true,
+    status: "Completed",
+    published: true,
     order: 1
   },
   {
+    id: "default-portfolio-website",
     title: "Portfolio Website",
     description: "Modern and responsive portfolio website with interactive elements",
+    shortDescription: "Modern and responsive portfolio website with interactive elements",
+    detailedDescription: "Modern and responsive portfolio website with interactive elements.",
     imageUrl: "p2.jpg",
+    screenshotUrls: [],
     projectUrl: "https://github.com/mohdgaliv",
+    githubUrl: "https://github.com/mohdgaliv",
+    liveDemoUrl: "",
     tags: ["HTML", "CSS", "JavaScript"],
+    category: "Web Development",
+    featured: true,
+    status: "Completed",
+    published: true,
     order: 2
   },
   {
+    id: "default-data-analysis-dashboard",
     title: "Data Analysis Dashboard",
     description: "Interactive dashboard for data visualization and analysis",
+    shortDescription: "Interactive dashboard for data visualization and analysis",
+    detailedDescription: "Interactive dashboard for data visualization and analysis.",
     imageUrl: "p4.jpg",
+    screenshotUrls: [],
     projectUrl: "https://github.com/mohdgaliv",
+    githubUrl: "https://github.com/mohdgaliv",
+    liveDemoUrl: "",
     tags: ["Python", "Pandas", "Plotly"],
+    category: "Data Science",
+    featured: true,
+    status: "Completed",
+    published: true,
     order: 3
   }
 ];
 
 const DEFAULT_SERVICES = [
-  { title: "Machine Learning", iconClass: "fas fa-robot", description: "Building intelligent ML models for prediction, classification, and data analysis to solve complex problems.", order: 1 },
-  { title: "Web Development", iconClass: "fas fa-code", description: "Creating responsive and modern websites using latest web technologies and best practices.", order: 2 },
-  { title: "Data Analysis", iconClass: "fas fa-chart-line", description: "Extracting valuable insights from data through comprehensive analysis and visualization.", order: 3 },
-  { title: "Responsive Design", iconClass: "fas fa-mobile-alt", description: "Designing websites that work seamlessly across all devices and screen sizes.", order: 4 },
-  { title: "AI Solutions", iconClass: "fas fa-brain", description: "Implementing artificial intelligence solutions to automate and optimize business processes.", order: 5 },
-  { title: "Custom Solutions", iconClass: "fas fa-cogs", description: "Developing tailored solutions to meet specific business requirements and challenges.", order: 6 }
+  { id: "default-service-machine-learning", title: "Machine Learning", iconClass: "fas fa-robot", description: "Building intelligent ML models for prediction, classification, and data analysis to solve complex problems.", order: 1, active: true },
+  { id: "default-service-web-development", title: "Web Development", iconClass: "fas fa-code", description: "Creating responsive and modern websites using latest web technologies and best practices.", order: 2, active: true },
+  { id: "default-service-data-analysis", title: "Data Analysis", iconClass: "fas fa-chart-line", description: "Extracting valuable insights from data through comprehensive analysis and visualization.", order: 3, active: true },
+  { id: "default-service-responsive-design", title: "Responsive Design", iconClass: "fas fa-mobile-alt", description: "Designing websites that work seamlessly across all devices and screen sizes.", order: 4, active: true },
+  { id: "default-service-ai-solutions", title: "AI Solutions", iconClass: "fas fa-brain", description: "Implementing artificial intelligence solutions to automate and optimize business processes.", order: 5, active: true },
+  { id: "default-service-custom-solutions", title: "Custom Solutions", iconClass: "fas fa-cogs", description: "Developing tailored solutions to meet specific business requirements and challenges.", order: 6, active: true }
 ];
+
+const PROJECTS_PAGE_SIZE = 6;
 
 const state = {
   user: null,
   profile: { ...DEFAULT_PROFILE },
+  hasProfileDoc: false,
+  cmsMeta: {
+    profileMigrated: false,
+    skillsMigrated: false,
+    projectsMigrated: false,
+    servicesMigrated: false
+  },
   skills: [],
   projects: [],
   services: [],
   messages: [],
+  migrationConflicts: [],
   messageFilter: "all",
+  projectSearch: "",
+  projectCategory: "all",
+  projectStatus: "all",
+  projectSort: "order",
+  projectView: "cards",
+  projectPage: 1,
+  projectTagsDraft: [],
+  skillSearch: "",
+  skillCategory: "all",
+  skillVisibility: "all",
   busy: false
 };
 
-// DOM Elements
+// DOM References
 const authGate = document.getElementById("authGate");
 const adminShell = document.getElementById("adminShell");
 const adminSidebar = document.getElementById("adminSidebar");
@@ -113,8 +163,8 @@ const unreadBadge = document.getElementById("unreadBadge");
 const SECTION_TITLES = {
   overview: "Overview",
   profile: "Profile & About",
-  skills: "Skills",
-  projects: "Projects",
+  skills: "Skills Management",
+  projects: "Projects Management",
   services: "Services",
   resume: "Resume",
   messages: "Messages",
@@ -132,13 +182,40 @@ function isValidIconClass(cls) {
   return typeof cls === "string" && /^fa[bsrl]?\s+fa-[a-z0-9-]+$/.test(cls.trim());
 }
 
+function toMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === "function") return ts.toMillis();
+  if (typeof ts.toDate === "function") return ts.toDate().getTime();
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
+function formatTimestamp(ts) {
+  if (!ts) return "Not recorded";
+  const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+  return Number.isNaN(date.getTime()) ? "Unknown time" : date.toLocaleString();
+}
+
+function sortByOrderAsc(items, labelKey = "title") {
+  return [...items].sort((a, b) => {
+    const oa = Number.isFinite(Number(a.order)) ? Number(a.order) : 9999;
+    const ob = Number.isFinite(Number(b.order)) ? Number(b.order) : 9999;
+    if (oa !== ob) return oa - ob;
+    return String(a[labelKey] || "").localeCompare(String(b[labelKey] || ""));
+  });
+}
+
+function normalizeText(str) {
+  return String(str || "").trim().toLowerCase();
+}
+
 function showToast(message, type = "success") {
   const container = document.getElementById("toastContainer");
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
   toast.textContent = message;
   container.appendChild(toast);
-  setTimeout(() => toast.remove(), 3800);
+  setTimeout(() => toast.remove(), 4000);
 }
 
 function showGlobalError(message) {
@@ -155,7 +232,7 @@ function formatFirebaseError(err, operation) {
   const code = err?.code || "";
   console.error(`Admin [${operation}] error:`, code || err?.message || err);
   if (code === "permission-denied") {
-    return "Permission denied by Firebase Security Rules. Verify rules are deployed and your UID is in /admins.";
+    return "Permission denied by Firestore Security Rules. Publish the updated firestore.rules in Firebase Console and verify your UID is in /admins.";
   }
   if (code === "unavailable") {
     return "Firebase service temporarily unavailable. Check your network connection.";
@@ -215,13 +292,23 @@ function updateIconPreview(inputId, previewId) {
   }
 }
 
-// Sidebar & Navigation Listeners
+// Navigation Listeners
 document.querySelectorAll(".sidebar-nav .nav-item").forEach((btn) => {
   btn.addEventListener("click", () => switchSection(btn.dataset.section));
 });
 
 document.querySelectorAll("[data-nav-target]").forEach((btn) => {
   btn.addEventListener("click", () => switchSection(btn.dataset.navTarget));
+});
+
+document.getElementById("quickAddProjectBtn").addEventListener("click", () => {
+  switchSection("projects");
+  openProjectModal();
+});
+
+document.getElementById("quickAddSkillBtn").addEventListener("click", () => {
+  switchSection("skills");
+  openSkillModal();
 });
 
 openSidebarBtn.addEventListener("click", () => {
@@ -265,29 +352,58 @@ async function handleLogout() {
 logoutBtn.addEventListener("click", handleLogout);
 document.getElementById("settingsLogoutBtn").addEventListener("click", handleLogout);
 
-// Data Loading
+// DATA LOADING (Client-side sorting so docs without `order` never get excluded)
 async function loadProfile() {
   const snap = await getDoc(doc(db, "siteConfig", "profile"));
+  state.hasProfileDoc = snap.exists();
   state.profile = snap.exists() ? { ...DEFAULT_PROFILE, ...snap.data() } : { ...DEFAULT_PROFILE };
   renderProfileForm();
   renderResumePanel();
 }
 
+async function loadCmsMeta() {
+  try {
+    const snap = await getDoc(doc(db, "siteConfig", "cmsMeta"));
+    if (snap.exists()) {
+      state.cmsMeta = {
+        profileMigrated: false,
+        skillsMigrated: false,
+        projectsMigrated: false,
+        servicesMigrated: false,
+        ...snap.data()
+      };
+    }
+  } catch (err) {
+    console.warn("Unable to read siteConfig/cmsMeta:", err?.code || err?.message);
+  }
+}
+
 async function loadSkills() {
-  const snap = await getDocs(query(collection(db, "skills"), orderBy("order", "asc")));
-  state.skills = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await getDocs(collection(db, "skills"));
+  state.skills = sortByOrderAsc(
+    snap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    "name"
+  );
+  populateSkillCategoryFilter();
   renderSkillsList();
 }
 
 async function loadProjects() {
-  const snap = await getDocs(query(collection(db, "projects"), orderBy("order", "asc")));
-  state.projects = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await getDocs(collection(db, "projects"));
+  state.projects = sortByOrderAsc(
+    snap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    "title"
+  );
+  populateProjectCategoryFilter();
   renderProjectsList();
 }
 
 async function loadServices() {
-  const snap = await getDocs(query(collection(db, "services"), orderBy("order", "asc")));
-  state.services = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await getDocs(collection(db, "services"));
+  state.services = sortByOrderAsc(
+    snap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    "title"
+  );
   renderServicesList();
 }
 
@@ -297,91 +413,514 @@ async function loadMessages() {
   renderMessagesList();
 }
 
-function updateKPIs() {
-  document.getElementById("kpiProjects").textContent = String(state.projects.length);
-  document.getElementById("kpiSkills").textContent = String(state.skills.length);
-  document.getElementById("kpiServices").textContent = String(state.services.length);
+// IDEMPOTENT MIGRATION & CONFLICT DETECTION
+function detectStaticConflicts() {
+  const conflicts = [];
 
-  const totalMessages = state.messages.length;
-  const unreadCount = state.messages.filter((m) => !m.read).length;
-  document.getElementById("kpiUnreadMessages").textContent = String(totalMessages);
-  const msgLabel = document.getElementById("kpiMessagesLabel");
-  if (msgLabel) {
-    msgLabel.textContent = `Messages (${unreadCount} unread)`;
+  for (const defProj of DEFAULT_PROJECTS) {
+    const byId = state.projects.find((p) => p.id === defProj.id);
+    if (byId) continue;
+
+    const byTitle = state.projects.find((p) => normalizeText(p.title) === normalizeText(defProj.title));
+    if (byTitle) {
+      const sameDesc = normalizeText(byTitle.shortDescription || byTitle.description) === normalizeText(defProj.shortDescription);
+      const sameImg = String(byTitle.imageUrl || "").trim() === defProj.imageUrl;
+      if (!sameDesc || !sameImg) {
+        conflicts.push({
+          key: `project:${defProj.id}`,
+          type: "project",
+          defaultItem: defProj,
+          existingItem: byTitle
+        });
+      }
+    }
   }
-  unreadBadge.textContent = String(unreadCount);
-  unreadBadge.hidden = unreadCount === 0;
+
+  for (const defSkill of DEFAULT_SKILLS) {
+    const byId = state.skills.find((s) => s.id === defSkill.id);
+    if (byId) continue;
+
+    const byName = state.skills.find((s) => normalizeText(s.name) === normalizeText(defSkill.name));
+    if (byName && Number(byName.percentage) !== defSkill.percentage) {
+      conflicts.push({
+        key: `skill:${defSkill.id}`,
+        type: "skill",
+        defaultItem: defSkill,
+        existingItem: byName
+      });
+    }
+  }
+
+  state.migrationConflicts = conflicts;
 }
 
-async function loadAllData() {
+async function runIdempotentMigration({ scopes = ["profile", "skills", "projects", "services"], autoOnly = false } = {}) {
+  let createdCount = 0;
+  const metaUpdate = {};
+
+  if (scopes.includes("profile") && (!autoOnly || !state.cmsMeta.profileMigrated)) {
+    if (!state.hasProfileDoc) {
+      await setDoc(doc(db, "siteConfig", "profile"), {
+        ...DEFAULT_PROFILE,
+        updatedAt: serverTimestamp()
+      });
+      createdCount++;
+    }
+    metaUpdate.profileMigrated = true;
+  }
+
+  if (scopes.includes("skills") && (!autoOnly || !state.cmsMeta.skillsMigrated)) {
+    for (const defSkill of DEFAULT_SKILLS) {
+      const existsById = state.skills.some((s) => s.id === defSkill.id);
+      const existsByName = state.skills.some((s) => normalizeText(s.name) === normalizeText(defSkill.name));
+      if (!existsById && !existsByName) {
+        const { id, ...fields } = defSkill;
+        await setDoc(doc(db, "skills", id), {
+          ...fields,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        createdCount++;
+      }
+    }
+    metaUpdate.skillsMigrated = true;
+  }
+
+  if (scopes.includes("projects") && (!autoOnly || !state.cmsMeta.projectsMigrated)) {
+    for (const defProj of DEFAULT_PROJECTS) {
+      const existsById = state.projects.some((p) => p.id === defProj.id);
+      const existsByTitle = state.projects.some((p) => normalizeText(p.title) === normalizeText(defProj.title));
+      if (!existsById && !existsByTitle) {
+        const { id, ...fields } = defProj;
+        await setDoc(doc(db, "projects", id), {
+          ...fields,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        createdCount++;
+      }
+    }
+    metaUpdate.projectsMigrated = true;
+  }
+
+  if (scopes.includes("services") && (!autoOnly || !state.cmsMeta.servicesMigrated)) {
+    for (const defService of DEFAULT_SERVICES) {
+      const existsById = state.services.some((sv) => sv.id === defService.id);
+      const existsByTitle = state.services.some((sv) => normalizeText(sv.title) === normalizeText(defService.title));
+      if (!existsById && !existsByTitle) {
+        const { id, ...fields } = defService;
+        await setDoc(doc(db, "services", id), {
+          ...fields,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        createdCount++;
+      }
+    }
+    metaUpdate.servicesMigrated = true;
+  }
+
+  if (Object.keys(metaUpdate).length > 0) {
+    try {
+      await setDoc(
+        doc(db, "siteConfig", "cmsMeta"),
+        {
+          ...state.cmsMeta,
+          ...metaUpdate,
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      state.cmsMeta = { ...state.cmsMeta, ...metaUpdate };
+    } catch (err) {
+      console.warn("Unable to update siteConfig/cmsMeta:", err?.code || err?.message);
+    }
+  }
+
+  return createdCount;
+}
+
+function renderConflictBoxes() {
+  const overviewBox = document.getElementById("migrationConflictBox");
+  const projectBanner = document.getElementById("projectMigrationConflictBanner");
+
+  if (state.migrationConflicts.length === 0) {
+    overviewBox.hidden = true;
+    overviewBox.replaceChildren();
+    projectBanner.hidden = true;
+    projectBanner.replaceChildren();
+    return;
+  }
+
+  overviewBox.hidden = false;
+  overviewBox.replaceChildren();
+
+  const header = document.createElement("p");
+  header.style.fontWeight = "700";
+  header.style.fontSize = "0.9rem";
+  header.textContent = `Detected ${state.migrationConflicts.length} static/Firestore mismatch(es). Both records are preserved until you choose:`;
+  overviewBox.appendChild(header);
+
+  for (const conflict of state.migrationConflicts) {
+    const item = document.createElement("div");
+    item.className = "conflict-item";
+
+    const title = document.createElement("div");
+    title.style.fontWeight = "700";
+    title.textContent = `${conflict.type.toUpperCase()}: "${conflict.defaultItem.title || conflict.defaultItem.name}"`;
+
+    const desc = document.createElement("p");
+    desc.style.margin = "0.25rem 0 0.6rem";
+    desc.textContent = `Existing Firestore doc (${conflict.existingItem.id}) differs from static HTML baseline (${conflict.defaultItem.id}). Neither was overwritten.`;
+
+    const actions = document.createElement("div");
+    actions.style.display = "flex";
+    actions.style.gap = "0.5rem";
+    actions.style.flexWrap = "wrap";
+
+    const keepBtn = document.createElement("button");
+    keepBtn.type = "button";
+    keepBtn.className = "btn btn-secondary btn-sm";
+    keepBtn.textContent = "Keep Existing Only";
+    keepBtn.addEventListener("click", () => {
+      state.migrationConflicts = state.migrationConflicts.filter((c) => c.key !== conflict.key);
+      renderConflictBoxes();
+      showToast("Preserved existing Firestore record.");
+    });
+
+    const importBothBtn = document.createElement("button");
+    importBothBtn.type = "button";
+    importBothBtn.className = "btn btn-outline btn-sm";
+    importBothBtn.textContent = "Import Static Copy Separately";
+    importBothBtn.addEventListener("click", async () => {
+      try {
+        const col = conflict.type === "project" ? "projects" : "skills";
+        const { id, ...fields } = conflict.defaultItem;
+        await setDoc(doc(db, col, id), {
+          ...fields,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await loadAllData({ skipAutoMigration: true });
+        showToast("Imported static copy as a separate document.");
+      } catch (err) {
+        showToast(formatFirebaseError(err, "importing static copy"), "error");
+      }
+    });
+
+    actions.append(keepBtn, importBothBtn);
+    item.append(title, desc, actions);
+    overviewBox.appendChild(item);
+  }
+
+  const projectConflicts = state.migrationConflicts.filter((c) => c.type === "project");
+  if (projectConflicts.length > 0) {
+    projectBanner.hidden = false;
+    projectBanner.replaceChildren();
+    const icon = document.createElement("i");
+    icon.className = "fas fa-triangle-exclamation";
+    const span = document.createElement("span");
+    span.textContent = `${projectConflicts.length} static project(s) differed from existing Firestore records with matching titles; both were preserved safely. Resolve in Overview -> Portfolio Sync.`;
+    projectBanner.append(icon, span);
+  } else {
+    projectBanner.hidden = true;
+  }
+}
+
+// OVERVIEW METRICS, GLOBAL SEARCH & ACTIVITY
+function updateOverviewDashboard() {
+  const totalProjects = state.projects.length;
+  const publishedProjects = state.projects.filter((p) => p.published !== false).length;
+  const draftProjects = totalProjects - publishedProjects;
+  const visibleSkills = state.skills.filter((s) => s.visible !== false).length;
+  const activeServices = state.services.filter((sv) => sv.active !== false).length;
+  const totalMessages = state.messages.length;
+  const unreadMessages = state.messages.filter((m) => !m.read).length;
+
+  document.getElementById("kpiTotalProjects").textContent = String(totalProjects);
+  document.getElementById("kpiProjectsMeta").textContent = `Projects (${draftProjects} draft)`;
+  document.getElementById("kpiPublishedProjects").textContent = String(publishedProjects);
+  document.getElementById("kpiSkills").textContent = String(state.skills.length);
+  document.getElementById("kpiSkillsMeta").textContent = `Skills (${visibleSkills} visible)`;
+  document.getElementById("kpiServices").textContent = String(state.services.length);
+  document.getElementById("kpiServicesMeta").textContent = `Services (${activeServices} active)`;
+  document.getElementById("kpiUnreadMessages").textContent = String(unreadMessages);
+  document.getElementById("kpiMessagesLabel").textContent = `Unread (${totalMessages} total)`;
+
+  const resumeUrl = isSafeUrl(state.profile.resumeUrl) ? state.profile.resumeUrl : "resume.pdf.pdf";
+  const isCustomHttps = resumeUrl.startsWith("https://");
+  document.getElementById("kpiResumeStatus").textContent = isCustomHttps ? "HTTPS PDF" : "Local PDF";
+  document.getElementById("kpiResumeName").textContent = state.profile.resumeFileName || deriveLabelFromUrl(resumeUrl);
+
+  unreadBadge.textContent = String(unreadMessages);
+  unreadBadge.hidden = unreadMessages === 0;
+
+  const missingProjects = DEFAULT_PROJECTS.filter(
+    (dp) => !state.projects.some((p) => p.id === dp.id || normalizeText(p.title) === normalizeText(dp.title))
+  ).length;
+  const missingSkills = DEFAULT_SKILLS.filter(
+    (ds) => !state.skills.some((s) => s.id === ds.id || normalizeText(s.name) === normalizeText(ds.name))
+  ).length;
+  const missingServices = DEFAULT_SERVICES.filter(
+    (dv) => !state.services.some((sv) => sv.id === dv.id || normalizeText(sv.title) === normalizeText(dv.title))
+  ).length;
+
+  const summary = document.getElementById("migrationStatusSummary");
+  if (!state.hasProfileDoc || missingProjects > 0 || missingSkills > 0 || missingServices > 0) {
+    summary.textContent = `Unmigrated static items available: ${state.hasProfileDoc ? 0 : 1} profile, ${missingProjects} project(s), ${missingSkills} skill(s), ${missingServices} service(s). Click Sync below to import missing items without touching existing records.`;
+  } else {
+    summary.textContent = `All ${DEFAULT_PROJECTS.length} static portfolio projects, ${DEFAULT_SKILLS.length} skills, ${DEFAULT_SERVICES.length} services, and profile settings are synced in Firestore.`;
+  }
+
+  renderRecentActivity();
+  renderConflictBoxes();
+}
+
+function renderRecentActivity() {
+  const container = document.getElementById("recentActivityList");
+  container.replaceChildren();
+
+  const entries = [];
+  for (const p of state.projects) {
+    const ms = Math.max(toMillis(p.updatedAt), toMillis(p.createdAt));
+    if (ms) {
+      entries.push({
+        label: `Project: ${p.title}`,
+        sub: p.published === false ? "Draft" : p.status || "Completed",
+        ms,
+        ts: p.updatedAt || p.createdAt,
+        action: () => {
+          switchSection("projects");
+          openProjectModal(p);
+        }
+      });
+    }
+  }
+  for (const s of state.skills) {
+    const ms = Math.max(toMillis(s.updatedAt), toMillis(s.createdAt));
+    if (ms) {
+      entries.push({
+        label: `Skill: ${s.name}`,
+        sub: `${s.percentage ?? 0}%${s.visible === false ? " (Hidden)" : ""}`,
+        ms,
+        ts: s.updatedAt || s.createdAt,
+        action: () => {
+          switchSection("skills");
+          openSkillModal(s);
+        }
+      });
+    }
+  }
+  for (const sv of state.services) {
+    const ms = Math.max(toMillis(sv.updatedAt), toMillis(sv.createdAt));
+    if (ms) {
+      entries.push({
+        label: `Service: ${sv.title}`,
+        sub: sv.active === false ? "Inactive" : "Active",
+        ms,
+        ts: sv.updatedAt || sv.createdAt,
+        action: () => switchSection("services")
+      });
+    }
+  }
+  for (const m of state.messages) {
+    const ms = toMillis(m.createdAt);
+    if (ms) {
+      entries.push({
+        label: `Message from ${m.name}`,
+        sub: m.read ? "Read" : "Unread",
+        ms,
+        ts: m.createdAt,
+        action: () => switchSection("messages")
+      });
+    }
+  }
+
+  entries.sort((a, b) => b.ms - a.ms);
+  const top = entries.slice(0, 6);
+
+  if (top.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "field-hint";
+    empty.textContent = "No recent timestamps recorded yet. Updates to projects, skills, or messages will appear here.";
+    container.appendChild(empty);
+    return;
+  }
+
+  for (const entry of top) {
+    const row = document.createElement("div");
+    row.className = "activity-item";
+    row.style.cursor = "pointer";
+    row.addEventListener("click", entry.action);
+
+    const left = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "activity-title";
+    title.textContent = entry.label;
+    const sub = document.createElement("div");
+    sub.className = "field-hint";
+    sub.textContent = entry.sub;
+    left.append(title, sub);
+
+    const right = document.createElement("div");
+    right.className = "activity-meta";
+    right.textContent = formatTimestamp(entry.ts);
+
+    row.append(left, right);
+    container.appendChild(row);
+  }
+}
+
+document.getElementById("overviewSearchInput").addEventListener("input", (e) => {
+  const q = normalizeText(e.target.value);
+  const resultsEl = document.getElementById("overviewSearchResults");
+  resultsEl.replaceChildren();
+
+  if (!q) {
+    resultsEl.hidden = true;
+    return;
+  }
+
+  const matches = [];
+  for (const p of state.projects) {
+    const hay = normalizeText(`${p.title} ${p.shortDescription || p.description} ${p.category} ${(p.tags || []).join(" ")}`);
+    if (hay.includes(q)) {
+      matches.push({
+        type: "Project",
+        title: p.title,
+        meta: p.published === false ? "Draft" : "Published",
+        onClick: () => {
+          switchSection("projects");
+          openProjectModal(p);
+        }
+      });
+    }
+  }
+  for (const s of state.skills) {
+    const hay = normalizeText(`${s.name} ${s.category}`);
+    if (hay.includes(q)) {
+      matches.push({
+        type: "Skill",
+        title: s.name,
+        meta: `${s.percentage ?? 0}%`,
+        onClick: () => {
+          switchSection("skills");
+          openSkillModal(s);
+        }
+      });
+    }
+  }
+  for (const sv of state.services) {
+    const hay = normalizeText(`${sv.title} ${sv.description}`);
+    if (hay.includes(q)) {
+      matches.push({
+        type: "Service",
+        title: sv.title,
+        meta: sv.active === false ? "Inactive" : "Active",
+        onClick: () => switchSection("services")
+      });
+    }
+  }
+  for (const m of state.messages) {
+    const hay = normalizeText(`${m.name} ${m.email} ${m.subject} ${m.message}`);
+    if (hay.includes(q)) {
+      matches.push({
+        type: "Message",
+        title: `${m.subject || "(No subject)"} — ${m.name}`,
+        meta: m.read ? "Read" : "Unread",
+        onClick: () => switchSection("messages")
+      });
+    }
+  }
+
+  resultsEl.hidden = false;
+  if (matches.length === 0) {
+    const none = document.createElement("p");
+    none.className = "field-hint";
+    none.textContent = "No matching CMS records found.";
+    resultsEl.appendChild(none);
+    return;
+  }
+
+  for (const match of matches.slice(0, 8)) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "search-result-btn";
+    btn.addEventListener("click", match.onClick);
+
+    const left = document.createElement("span");
+    left.textContent = `[${match.type}] ${match.title}`;
+    const right = document.createElement("span");
+    right.className = "status-badge badge-neutral";
+    right.textContent = match.meta;
+    btn.append(left, right);
+    resultsEl.appendChild(btn);
+  }
+});
+
+async function loadAllData({ skipAutoMigration = false } = {}) {
   showGlobalError("");
   try {
-    await Promise.all([loadProfile(), loadSkills(), loadProjects(), loadServices(), loadMessages()]);
-    updateKPIs();
+    await Promise.all([loadCmsMeta(), loadProfile(), loadSkills(), loadProjects(), loadServices(), loadMessages()]);
+
+    if (
+      !skipAutoMigration
+      && (
+        !state.cmsMeta.profileMigrated
+        || !state.cmsMeta.skillsMigrated
+        || !state.cmsMeta.projectsMigrated
+        || !state.cmsMeta.servicesMigrated
+      )
+    ) {
+      const migrated = await runIdempotentMigration({ autoOnly: true });
+      if (migrated > 0) {
+        await Promise.all([loadProfile(), loadSkills(), loadProjects(), loadServices()]);
+        showToast(`Synced ${migrated} existing static portfolio item(s) to Firestore.`);
+      }
+    }
+
+    detectStaticConflicts();
+    updateOverviewDashboard();
   } catch (err) {
     showGlobalError(formatFirebaseError(err, "loading dashboard data"));
   }
 }
 
 document.getElementById("refreshAllBtn").addEventListener("click", async () => {
-  await loadAllData();
+  await loadAllData({ skipAutoMigration: true });
   showToast("Dashboard data refreshed.");
 });
 
-// Seed Default Portfolio Content
-document.getElementById("seedDefaultsBtn").addEventListener("click", async () => {
+async function handleSyncAction(scopes, buttonEl, label) {
   if (state.busy) return;
-  const confirmed = await askConfirmation(
-    "Import Default Portfolio Data?",
-    "This will populate Firestore with your existing static profile, skills, projects, and services only for collections that are currently empty."
-  );
-  if (!confirmed) return;
-
   state.busy = true;
-  const btn = document.getElementById("seedDefaultsBtn");
-  btn.disabled = true;
-
+  if (buttonEl) buttonEl.disabled = true;
   try {
-    let seededCount = 0;
-
-    const profSnap = await getDoc(doc(db, "siteConfig", "profile"));
-    if (!profSnap.exists()) {
-      await setDoc(doc(db, "siteConfig", "profile"), {
-        ...DEFAULT_PROFILE,
-        updatedAt: serverTimestamp()
-      });
-      seededCount++;
-    }
-
-    if (state.skills.length === 0) {
-      for (const s of DEFAULT_SKILLS) {
-        await addDoc(collection(db, "skills"), { ...s, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-      }
-      seededCount += DEFAULT_SKILLS.length;
-    }
-
-    if (state.projects.length === 0) {
-      for (const p of DEFAULT_PROJECTS) {
-        await addDoc(collection(db, "projects"), { ...p, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-      }
-      seededCount += DEFAULT_PROJECTS.length;
-    }
-
-    if (state.services.length === 0) {
-      for (const sv of DEFAULT_SERVICES) {
-        await addDoc(collection(db, "services"), { ...sv, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-      }
-      seededCount += DEFAULT_SERVICES.length;
-    }
-
-    await loadAllData();
-    showToast(seededCount > 0 ? `Imported ${seededCount} default records into Firestore.` : "All collections already contain data.");
+    const created = await runIdempotentMigration({ scopes, autoOnly: false });
+    await loadAllData({ skipAutoMigration: true });
+    showToast(
+      created > 0
+        ? `Imported ${created} missing ${label} into Firestore.`
+        : `All static ${label} are already synced in Firestore.`
+    );
   } catch (err) {
-    showToast(formatFirebaseError(err, "seeding defaults"), "error");
+    showToast(formatFirebaseError(err, `syncing ${label}`), "error");
   } finally {
     state.busy = false;
-    btn.disabled = false;
+    if (buttonEl) buttonEl.disabled = false;
   }
+}
+
+document.getElementById("seedDefaultsBtn").addEventListener("click", (e) => {
+  handleSyncAction(["profile", "skills", "projects", "services"], e.currentTarget, "portfolio records");
+});
+
+document.getElementById("syncProjectsBtn").addEventListener("click", (e) => {
+  handleSyncAction(["projects"], e.currentTarget, "static projects");
+});
+
+document.getElementById("syncSkillsBtn").addEventListener("click", (e) => {
+  handleSyncAction(["skills"], e.currentTarget, "static skills");
 });
 
 // PROFILE & RESUME
@@ -453,6 +992,7 @@ document.getElementById("profileForm").addEventListener("submit", async (e) => {
     const payload = buildProfilePayloadFromForm();
     await setDoc(doc(db, "siteConfig", "profile"), payload);
     await loadProfile();
+    updateOverviewDashboard();
     showToast("Profile updated successfully.");
   } catch (err) {
     showToast(formatFirebaseError(err, "saving profile"), "error");
@@ -510,7 +1050,7 @@ function deriveLabelFromUrl(url) {
       return (segment || parsed.hostname).slice(0, 160);
     }
   } catch {
-    // Fallback to raw trimmed string
+    // fallback
   }
   return url.slice(0, 160);
 }
@@ -542,12 +1082,10 @@ document.getElementById("resumeForm").addEventListener("submit", async (e) => {
 
   try {
     const resumeFileName = (customLabel || deriveLabelFromUrl(resumeUrl)).slice(0, 160);
-    const payload = buildSavedProfileUpdatePayload({
-      resumeUrl,
-      resumeFileName
-    });
+    const payload = buildSavedProfileUpdatePayload({ resumeUrl, resumeFileName });
     await setDoc(doc(db, "siteConfig", "profile"), payload);
     await loadProfile();
+    updateOverviewDashboard();
     showToast("Resume URL saved and published.");
   } catch (err) {
     showToast(formatFirebaseError(err, "saving resume URL"), "error");
@@ -573,6 +1111,7 @@ document.getElementById("resetResumeBtn").addEventListener("click", async () => 
     });
     await setDoc(doc(db, "siteConfig", "profile"), payload);
     await loadProfile();
+    updateOverviewDashboard();
     showToast("Reverted resume to local fallback (resume.pdf.pdf).");
   } catch (err) {
     showToast(formatFirebaseError(err, "resetting resume"), "error");
@@ -581,19 +1120,79 @@ document.getElementById("resetResumeBtn").addEventListener("click", async () => 
   }
 });
 
-// SKILLS CRUD
-function resetSkillForm() {
-  document.getElementById("skillEditId").value = "";
-  document.getElementById("skillName").value = "";
-  document.getElementById("skillPercentage").value = "";
-  document.getElementById("skillIconClass").value = "";
-  document.getElementById("skillOrder").value = String(state.skills.length + 1);
-  document.getElementById("skillFormTitle").textContent = "Add New Skill";
-  document.getElementById("cancelSkillEditBtn").hidden = true;
-  updateIconPreview("skillIconClass", "skillIconPreview");
+// SKILLS MANAGEMENT (Modal, Search/Filter, Inline Reorder, Visibility Toggle)
+function populateSkillCategoryFilter() {
+  const select = document.getElementById("skillCategoryFilter");
+  const current = select.value;
+  const categories = [...new Set(state.skills.map((s) => (s.category || "Uncategorized").trim()).filter(Boolean))].sort();
+  select.replaceChildren();
+
+  const allOpt = document.createElement("option");
+  allOpt.value = "all";
+  allOpt.textContent = "All Categories";
+  select.appendChild(allOpt);
+
+  for (const cat of categories) {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+  }
+  select.value = categories.includes(current) ? current : "all";
+  state.skillCategory = select.value;
 }
 
-document.getElementById("cancelSkillEditBtn").addEventListener("click", resetSkillForm);
+function openSkillModal(skill = null) {
+  const modal = document.getElementById("skillModal");
+  if (skill) {
+    document.getElementById("skillModalTitle").textContent = `Edit Skill: ${skill.name}`;
+    document.getElementById("skillEditId").value = skill.id;
+    document.getElementById("skillName").value = skill.name || "";
+    document.getElementById("skillCategory").value = skill.category || "Programming";
+    document.getElementById("skillPercentage").value = String(skill.percentage ?? 80);
+    document.getElementById("skillOrder").value = String(skill.order ?? 1);
+    document.getElementById("skillIconClass").value = skill.iconClass || "fas fa-code";
+    document.getElementById("skillVisible").checked = skill.visible !== false;
+  } else {
+    document.getElementById("skillModalTitle").textContent = "Add New Skill";
+    document.getElementById("skillEditId").value = "";
+    document.getElementById("skillName").value = "";
+    document.getElementById("skillCategory").value = "Programming";
+    document.getElementById("skillPercentage").value = "85";
+    const maxOrder = state.skills.reduce((max, s) => Math.max(max, Number(s.order) || 0), 0);
+    document.getElementById("skillOrder").value = String(maxOrder + 1);
+    document.getElementById("skillIconClass").value = "fas fa-code";
+    document.getElementById("skillVisible").checked = true;
+  }
+  updateIconPreview("skillIconClass", "skillIconPreview");
+  modal.hidden = false;
+  document.getElementById("skillName").focus();
+}
+
+function closeSkillModal() {
+  document.getElementById("skillModal").hidden = true;
+}
+
+document.getElementById("openAddSkillBtn").addEventListener("click", () => openSkillModal(null));
+document.getElementById("skillsEmptyAddBtn").addEventListener("click", () => openSkillModal(null));
+document.getElementById("closeSkillModalBtn").addEventListener("click", closeSkillModal);
+document.getElementById("cancelSkillModalBtn").addEventListener("click", closeSkillModal);
+document.getElementById("skillModal").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) closeSkillModal();
+});
+
+document.getElementById("skillSearchInput").addEventListener("input", (e) => {
+  state.skillSearch = e.target.value;
+  renderSkillsList();
+});
+document.getElementById("skillCategoryFilter").addEventListener("change", (e) => {
+  state.skillCategory = e.target.value;
+  renderSkillsList();
+});
+document.getElementById("skillVisibilityFilter").addEventListener("change", (e) => {
+  state.skillVisibility = e.target.value;
+  renderSkillsList();
+});
 
 document.getElementById("skillForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -601,9 +1200,11 @@ document.getElementById("skillForm").addEventListener("submit", async (e) => {
 
   const editId = document.getElementById("skillEditId").value.trim();
   const name = document.getElementById("skillName").value.trim();
+  const category = document.getElementById("skillCategory").value.trim() || "General";
   const iconClass = document.getElementById("skillIconClass").value.trim();
   const percentage = Number(document.getElementById("skillPercentage").value);
   const order = Number(document.getElementById("skillOrder").value);
+  const visible = document.getElementById("skillVisible").checked;
 
   if (!name || !isValidIconClass(iconClass)) {
     showToast("Enter a valid skill name and Font Awesome class (e.g., fab fa-python).", "error");
@@ -613,8 +1214,8 @@ document.getElementById("skillForm").addEventListener("submit", async (e) => {
     showToast("Percentage must be between 0 and 100.", "error");
     return;
   }
-  if (!Number.isFinite(order) || order < 0) {
-    showToast("Display order must be 0 or greater.", "error");
+  if (!Number.isFinite(order) || order < 0 || order > 10000) {
+    showToast("Display order must be between 0 and 10000.", "error");
     return;
   }
 
@@ -623,29 +1224,31 @@ document.getElementById("skillForm").addEventListener("submit", async (e) => {
   btn.disabled = true;
 
   try {
+    const data = {
+      name,
+      category,
+      iconClass,
+      percentage,
+      order,
+      visible,
+      updatedAt: serverTimestamp()
+    };
+
     if (editId) {
-      await updateDoc(doc(db, "skills", editId), {
-        name,
-        iconClass,
-        percentage,
-        order,
-        updatedAt: serverTimestamp()
-      });
+      await updateDoc(doc(db, "skills", editId), data);
       showToast("Skill updated.");
     } else {
       await addDoc(collection(db, "skills"), {
-        name,
-        iconClass,
-        percentage,
-        order,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
+        ...data,
+        createdAt: serverTimestamp()
       });
-      showToast("Skill created.");
+      showToast("Skill added.");
     }
+
+    closeSkillModal();
     await loadSkills();
-    updateKPIs();
-    resetSkillForm();
+    detectStaticConflicts();
+    updateOverviewDashboard();
   } catch (err) {
     showToast(formatFirebaseError(err, "saving skill"), "error");
   } finally {
@@ -654,19 +1257,63 @@ document.getElementById("skillForm").addEventListener("submit", async (e) => {
   }
 });
 
-function renderSkillsList() {
-  const container = document.getElementById("skillsList");
-  container.replaceChildren();
+async function moveSkillOrder(skillIndex, direction) {
+  if (state.busy) return;
+  const targetIndex = skillIndex + direction;
+  if (targetIndex < 0 || targetIndex >= state.skills.length) return;
 
-  if (state.skills.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "empty-state";
-    empty.textContent = "No skills stored in Firestore yet. Add one above or import defaults from Overview.";
-    container.appendChild(empty);
-    return;
+  const currentSkill = state.skills[skillIndex];
+  const neighborSkill = state.skills[targetIndex];
+  let orderA = Number(neighborSkill.order ?? targetIndex + 1);
+  let orderB = Number(currentSkill.order ?? skillIndex + 1);
+  if (orderA === orderB) {
+    orderA = targetIndex + 1;
+    orderB = skillIndex + 1;
   }
 
-  for (const skill of state.skills) {
+  state.busy = true;
+  try {
+    await Promise.all([
+      updateDoc(doc(db, "skills", currentSkill.id), { order: orderA, updatedAt: serverTimestamp() }),
+      updateDoc(doc(db, "skills", neighborSkill.id), { order: orderB, updatedAt: serverTimestamp() })
+    ]);
+    await loadSkills();
+    updateOverviewDashboard();
+    showToast("Skill order updated.");
+  } catch (err) {
+    showToast(formatFirebaseError(err, "reordering skills"), "error");
+  } finally {
+    state.busy = false;
+  }
+}
+
+function renderSkillsList() {
+  const container = document.getElementById("skillsList");
+  const emptyEl = document.getElementById("skillsEmptyState");
+  const summaryEl = document.getElementById("skillsSummaryText");
+  container.replaceChildren();
+
+  const visibleCount = state.skills.filter((s) => s.visible !== false).length;
+  summaryEl.textContent = `${state.skills.length} total skill(s) • ${visibleCount} visible on public site`;
+
+  const search = normalizeText(state.skillSearch);
+  const filtered = state.skills.filter((skill) => {
+    const cat = (skill.category || "Uncategorized").trim();
+    if (state.skillCategory !== "all" && cat !== state.skillCategory) return false;
+    if (state.skillVisibility === "visible" && skill.visible === false) return false;
+    if (state.skillVisibility === "hidden" && skill.visible !== false) return false;
+    if (search && !normalizeText(`${skill.name} ${cat}`).includes(search)) return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    emptyEl.hidden = false;
+    return;
+  }
+  emptyEl.hidden = true;
+
+  for (const skill of filtered) {
+    const fullIndex = state.skills.findIndex((s) => s.id === skill.id);
     const card = document.createElement("div");
     card.className = "item-card";
 
@@ -682,6 +1329,20 @@ function renderSkillsList() {
     title.appendChild(icon);
     title.appendChild(document.createTextNode(skill.name || ""));
 
+    const badges = document.createElement("div");
+    badges.className = "badge-row";
+
+    const catBadge = document.createElement("span");
+    catBadge.className = "status-badge badge-neutral";
+    catBadge.textContent = skill.category || "General";
+
+    const visBadge = document.createElement("span");
+    const isVis = skill.visible !== false;
+    visBadge.className = `status-badge ${isVis ? "badge-published" : "badge-hidden"}`;
+    visBadge.textContent = isVis ? "Visible" : "Hidden";
+
+    badges.append(catBadge, visBadge);
+
     const bar = document.createElement("div");
     bar.className = "skill-row-bar";
     const fill = document.createElement("div");
@@ -692,26 +1353,51 @@ function renderSkillsList() {
 
     const meta = document.createElement("div");
     meta.className = "item-meta";
-    meta.textContent = `${pct}% • Order: ${skill.order ?? 0}`;
+    meta.textContent = `${pct}% Proficiency • Order: ${skill.order ?? 0}`;
 
     const actions = document.createElement("div");
     actions.className = "item-actions";
+    actions.style.flexWrap = "wrap";
+
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.className = "btn btn-secondary btn-sm";
+    upBtn.title = "Move Up";
+    upBtn.disabled = fullIndex <= 0;
+    upBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+    upBtn.addEventListener("click", () => moveSkillOrder(fullIndex, -1));
+
+    const downBtn = document.createElement("button");
+    downBtn.type = "button";
+    downBtn.className = "btn btn-secondary btn-sm";
+    downBtn.title = "Move Down";
+    downBtn.disabled = fullIndex >= state.skills.length - 1;
+    downBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+    downBtn.addEventListener("click", () => moveSkillOrder(fullIndex, 1));
+
+    const visBtn = document.createElement("button");
+    visBtn.type = "button";
+    visBtn.className = "btn btn-outline btn-sm";
+    visBtn.textContent = isVis ? "Hide" : "Show";
+    visBtn.addEventListener("click", async () => {
+      try {
+        await updateDoc(doc(db, "skills", skill.id), {
+          visible: !isVis,
+          updatedAt: serverTimestamp()
+        });
+        await loadSkills();
+        updateOverviewDashboard();
+        showToast(isVis ? "Skill hidden from public site." : "Skill visible on public site.");
+      } catch (err) {
+        showToast(formatFirebaseError(err, "toggling skill visibility"), "error");
+      }
+    });
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "btn btn-outline btn-sm";
     editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => {
-      document.getElementById("skillEditId").value = skill.id;
-      document.getElementById("skillName").value = skill.name || "";
-      document.getElementById("skillPercentage").value = String(pct);
-      document.getElementById("skillIconClass").value = skill.iconClass || "";
-      document.getElementById("skillOrder").value = String(skill.order ?? 0);
-      document.getElementById("skillFormTitle").textContent = `Edit Skill: ${skill.name}`;
-      document.getElementById("cancelSkillEditBtn").hidden = false;
-      updateIconPreview("skillIconClass", "skillIconPreview");
-      document.getElementById("skillName").focus();
-    });
+    editBtn.addEventListener("click", () => openSkillModal(skill));
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
@@ -723,36 +1409,128 @@ function renderSkillsList() {
       try {
         await deleteDoc(doc(db, "skills", skill.id));
         await loadSkills();
-        updateKPIs();
-        if (document.getElementById("skillEditId").value === skill.id) resetSkillForm();
+        detectStaticConflicts();
+        updateOverviewDashboard();
         showToast("Skill deleted.");
       } catch (err) {
         showToast(formatFirebaseError(err, "deleting skill"), "error");
       }
     });
 
-    actions.append(editBtn, delBtn);
-    body.append(title, bar, meta, actions);
+    actions.append(upBtn, downBtn, visBtn, editBtn, delBtn);
+    body.append(title, badges, bar, meta, actions);
     card.appendChild(body);
     container.appendChild(card);
   }
 }
 
-// PROJECTS CRUD
-function resetProjectForm() {
-  document.getElementById("projectEditId").value = "";
-  document.getElementById("projectTitle").value = "";
-  document.getElementById("projectUrl").value = "";
-  document.getElementById("projectDescription").value = "";
-  document.getElementById("projectTags").value = "";
-  document.getElementById("projectOrder").value = String(state.projects.length + 1);
-  document.getElementById("projectImageUrl").value = "";
-  document.getElementById("projectImagePreview").src = "p1.jpg";
-  document.getElementById("projectFormTitle").textContent = "Add New Project";
-  document.getElementById("cancelProjectEditBtn").hidden = true;
+// PROJECTS MANAGEMENT (Dedicated Modal, Tag Editor, Screenshots, Search/Filter/Sort/View Toggle, Pagination)
+function populateProjectCategoryFilter() {
+  const select = document.getElementById("projectCategoryFilter");
+  const current = select.value;
+  const categories = [...new Set(state.projects.map((p) => (p.category || "Uncategorized").trim()).filter(Boolean))].sort();
+  select.replaceChildren();
+
+  const allOpt = document.createElement("option");
+  allOpt.value = "all";
+  allOpt.textContent = "All Categories";
+  select.appendChild(allOpt);
+
+  for (const cat of categories) {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+  }
+  select.value = categories.includes(current) ? current : "all";
+  state.projectCategory = select.value;
 }
 
-document.getElementById("cancelProjectEditBtn").addEventListener("click", resetProjectForm);
+function renderProjectTagsEditor() {
+  const chipsContainer = document.getElementById("projectTagsChips");
+  chipsContainer.replaceChildren();
+
+  for (const tag of state.projectTagsDraft) {
+    const chip = document.createElement("span");
+    chip.className = "editable-tag-chip";
+    chip.appendChild(document.createTextNode(tag));
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.setAttribute("aria-label", `Remove tag ${tag}`);
+    removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", () => {
+      state.projectTagsDraft = state.projectTagsDraft.filter((t) => t !== tag);
+      renderProjectTagsEditor();
+    });
+
+    chip.appendChild(removeBtn);
+    chipsContainer.appendChild(chip);
+  }
+}
+
+function addProjectTagFromInput() {
+  const input = document.getElementById("projectTagInput");
+  const rawValues = input.value
+    .split(",")
+    .map((t) => t.trim().slice(0, 30))
+    .filter(Boolean);
+
+  if (rawValues.length === 0) return;
+
+  for (const tag of rawValues) {
+    if (state.projectTagsDraft.length >= 10) {
+      showToast("Maximum of 10 technology tags per project.", "error");
+      break;
+    }
+    if (!state.projectTagsDraft.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
+      state.projectTagsDraft.push(tag);
+    }
+  }
+  input.value = "";
+  renderProjectTagsEditor();
+}
+
+document.getElementById("addProjectTagBtn").addEventListener("click", addProjectTagFromInput);
+document.getElementById("projectTagInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === ",") {
+    e.preventDefault();
+    addProjectTagFromInput();
+  }
+});
+
+function parseScreenshotUrls(rawText) {
+  return String(rawText || "")
+    .split(/[\n,]+/)
+    .map((u) => u.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+}
+
+function updateProjectScreenshotsPreview() {
+  const urls = parseScreenshotUrls(document.getElementById("projectScreenshotUrls").value).filter(isSafeUrl);
+  const strip = document.getElementById("projectScreenshotsPreview");
+  strip.replaceChildren();
+
+  if (urls.length === 0) {
+    strip.hidden = true;
+    return;
+  }
+
+  strip.hidden = false;
+  for (const url of urls) {
+    const img = document.createElement("img");
+    img.className = "screenshot-mini";
+    img.src = url;
+    img.alt = "Screenshot preview";
+    img.addEventListener("error", () => {
+      img.style.opacity = "0.35";
+    });
+    strip.appendChild(img);
+  }
+}
+
+document.getElementById("projectScreenshotUrls").addEventListener("input", updateProjectScreenshotsPreview);
 
 document.getElementById("projectImageUrl").addEventListener("input", (e) => {
   const val = e.target.value.trim();
@@ -767,28 +1545,191 @@ document.getElementById("projectImagePreview").addEventListener("error", (e) => 
   e.currentTarget.src = "p1.jpg";
 });
 
+function openProjectModal(project = null) {
+  const modal = document.getElementById("projectModal");
+  const metaBox = document.getElementById("projectMetaInfo");
+
+  if (project) {
+    document.getElementById("projectModalTitle").textContent = `Edit Project: ${project.title || "Untitled"}`;
+    document.getElementById("projectEditId").value = project.id;
+    document.getElementById("projectTitle").value = project.title || "";
+    document.getElementById("projectCategory").value = project.category || "Web Development";
+    document.getElementById("projectStatus").value = project.status === "In Progress" ? "In Progress" : "Completed";
+    document.getElementById("projectOrder").value = String(project.order ?? 1);
+    document.getElementById("projectShortDescription").value = project.shortDescription || project.description || "";
+    document.getElementById("projectDetailedDescription").value = project.detailedDescription || "";
+    document.getElementById("projectGithubUrl").value = project.githubUrl || (String(project.projectUrl || "").includes("github.com") ? project.projectUrl : "");
+    document.getElementById("projectLiveDemoUrl").value = project.liveDemoUrl || (!String(project.projectUrl || "").includes("github.com") ? (project.projectUrl || "") : "");
+    document.getElementById("projectImageUrl").value = project.imageUrl || "p1.jpg";
+    document.getElementById("projectImagePreview").src = isSafeUrl(project.imageUrl) ? project.imageUrl : "p1.jpg";
+    document.getElementById("projectScreenshotUrls").value = Array.isArray(project.screenshotUrls) ? project.screenshotUrls.join("\n") : "";
+    document.getElementById("projectPublished").checked = project.published !== false;
+    document.getElementById("projectFeatured").checked = Boolean(project.featured);
+    state.projectTagsDraft = Array.isArray(project.tags) ? [...project.tags].slice(0, 10) : [];
+
+    metaBox.hidden = false;
+    metaBox.textContent = `Document ID: ${project.id} • Created: ${formatTimestamp(project.createdAt)} • Last Updated: ${formatTimestamp(project.updatedAt)}`;
+  } else {
+    document.getElementById("projectModalTitle").textContent = "Add New Project";
+    document.getElementById("projectEditId").value = "";
+    document.getElementById("projectTitle").value = "";
+    document.getElementById("projectCategory").value = "Web Development";
+    document.getElementById("projectStatus").value = "Completed";
+    const maxOrder = state.projects.reduce((max, p) => Math.max(max, Number(p.order) || 0), 0);
+    document.getElementById("projectOrder").value = String(maxOrder + 1);
+    document.getElementById("projectShortDescription").value = "";
+    document.getElementById("projectDetailedDescription").value = "";
+    document.getElementById("projectGithubUrl").value = "";
+    document.getElementById("projectLiveDemoUrl").value = "";
+    document.getElementById("projectImageUrl").value = "";
+    document.getElementById("projectImagePreview").src = "p1.jpg";
+    document.getElementById("projectScreenshotUrls").value = "";
+    document.getElementById("projectPublished").checked = true;
+    document.getElementById("projectFeatured").checked = false;
+    state.projectTagsDraft = [];
+    metaBox.hidden = true;
+  }
+
+  document.getElementById("projectTagInput").value = "";
+  renderProjectTagsEditor();
+  updateProjectScreenshotsPreview();
+  modal.hidden = false;
+  document.getElementById("projectTitle").focus();
+}
+
+function closeProjectModal() {
+  document.getElementById("projectModal").hidden = true;
+}
+
+document.getElementById("openAddProjectBtn").addEventListener("click", () => openProjectModal(null));
+document.getElementById("projectsEmptyAddBtn").addEventListener("click", () => openProjectModal(null));
+document.getElementById("closeProjectModalBtn").addEventListener("click", closeProjectModal);
+document.getElementById("cancelProjectModalBtn").addEventListener("click", closeProjectModal);
+document.getElementById("projectModal").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) closeProjectModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!document.getElementById("projectModal").hidden) closeProjectModal();
+    if (!document.getElementById("skillModal").hidden) closeSkillModal();
+  }
+});
+
+document.getElementById("projectSearchInput").addEventListener("input", (e) => {
+  state.projectSearch = e.target.value;
+  state.projectPage = 1;
+  renderProjectsList();
+});
+
+document.getElementById("projectCategoryFilter").addEventListener("change", (e) => {
+  state.projectCategory = e.target.value;
+  state.projectPage = 1;
+  renderProjectsList();
+});
+
+document.getElementById("projectStatusFilter").addEventListener("change", (e) => {
+  state.projectStatus = e.target.value;
+  state.projectPage = 1;
+  renderProjectsList();
+});
+
+document.getElementById("projectSortSelect").addEventListener("change", (e) => {
+  state.projectSort = e.target.value;
+  state.projectPage = 1;
+  renderProjectsList();
+});
+
+document.getElementById("projectViewCardsBtn").addEventListener("click", () => {
+  state.projectView = "cards";
+  document.getElementById("projectViewCardsBtn").classList.add("active");
+  document.getElementById("projectViewTableBtn").classList.remove("active");
+  renderProjectsList();
+});
+
+document.getElementById("projectViewTableBtn").addEventListener("click", () => {
+  state.projectView = "table";
+  document.getElementById("projectViewTableBtn").classList.add("active");
+  document.getElementById("projectViewCardsBtn").classList.remove("active");
+  renderProjectsList();
+});
+
+document.getElementById("projectsEmptyResetBtn").addEventListener("click", () => {
+  state.projectSearch = "";
+  state.projectCategory = "all";
+  state.projectStatus = "all";
+  state.projectPage = 1;
+  document.getElementById("projectSearchInput").value = "";
+  document.getElementById("projectCategoryFilter").value = "all";
+  document.getElementById("projectStatusFilter").value = "all";
+  renderProjectsList();
+});
+
+document.getElementById("projectsPrevBtn").addEventListener("click", () => {
+  if (state.projectPage > 1) {
+    state.projectPage--;
+    renderProjectsList();
+  }
+});
+
+document.getElementById("projectsNextBtn").addEventListener("click", () => {
+  state.projectPage++;
+  renderProjectsList();
+});
+
 document.getElementById("projectForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (state.busy) return;
 
+  // Flush any tag left in the tag input before saving
+  if (document.getElementById("projectTagInput").value.trim()) {
+    addProjectTagFromInput();
+  }
+
   const editId = document.getElementById("projectEditId").value.trim();
   const title = document.getElementById("projectTitle").value.trim();
-  const projectUrl = document.getElementById("projectUrl").value.trim();
-  const description = document.getElementById("projectDescription").value.trim();
-  const imageUrl = document.getElementById("projectImageUrl").value.trim();
+  const category = document.getElementById("projectCategory").value.trim() || "General";
+  const status = document.getElementById("projectStatus").value === "In Progress" ? "In Progress" : "Completed";
   const order = Number(document.getElementById("projectOrder").value);
-  const tags = document.getElementById("projectTags").value
-    .split(",")
-    .map((t) => t.trim().slice(0, 30))
-    .filter(Boolean)
-    .slice(0, 10);
+  const shortDescription = document.getElementById("projectShortDescription").value.trim();
+  const detailedDescription = document.getElementById("projectDetailedDescription").value.trim();
+  const githubUrl = document.getElementById("projectGithubUrl").value.trim();
+  const liveDemoUrl = document.getElementById("projectLiveDemoUrl").value.trim();
+  const imageUrl = document.getElementById("projectImageUrl").value.trim();
+  const screenshotUrls = parseScreenshotUrls(document.getElementById("projectScreenshotUrls").value);
+  const published = document.getElementById("projectPublished").checked;
+  const featured = document.getElementById("projectFeatured").checked;
+  const tags = [...state.projectTagsDraft].slice(0, 10);
 
-  if (!title || !description) {
-    showToast("Project title and description are required.", "error");
+  if (!title || !shortDescription) {
+    showToast("Project title and short summary are required.", "error");
     return;
   }
-  if (!isSafeUrl(projectUrl) || !isSafeUrl(imageUrl)) {
-    showToast("Project URL and image URL must use https:// or a safe relative asset path.", "error");
+  if (!isSafeUrl(imageUrl)) {
+    showToast("Cover image URL must use https:// or a safe relative asset path (e.g., p1.jpg).", "error");
+    return;
+  }
+  if (githubUrl && !isSafeUrl(githubUrl)) {
+    showToast("GitHub URL must be a valid https:// URL.", "error");
+    return;
+  }
+  if (liveDemoUrl && !isSafeUrl(liveDemoUrl)) {
+    showToast("Live Demo URL must be a valid https:// URL.", "error");
+    return;
+  }
+  const projectUrl = liveDemoUrl || githubUrl;
+  if (!projectUrl || !isSafeUrl(projectUrl)) {
+    showToast("Provide at least one valid GitHub URL or Live Demo URL.", "error");
+    return;
+  }
+  for (const sUrl of screenshotUrls) {
+    if (!isSafeUrl(sUrl)) {
+      showToast(`Invalid screenshot URL: ${sUrl}`, "error");
+      return;
+    }
+  }
+  if (!Number.isFinite(order) || order < 0 || order > 10000) {
+    showToast("Display order must be between 0 and 10000.", "error");
     return;
   }
 
@@ -799,11 +1740,20 @@ document.getElementById("projectForm").addEventListener("submit", async (e) => {
   try {
     const data = {
       title,
-      description,
+      description: shortDescription,
+      shortDescription,
+      detailedDescription,
       imageUrl,
+      screenshotUrls,
       projectUrl,
+      githubUrl,
+      liveDemoUrl,
       tags,
-      order: Number.isFinite(order) && order >= 0 ? order : 1,
+      category,
+      featured,
+      status,
+      published,
+      order,
       updatedAt: serverTimestamp()
     };
 
@@ -815,11 +1765,13 @@ document.getElementById("projectForm").addEventListener("submit", async (e) => {
         ...data,
         createdAt: serverTimestamp()
       });
-      showToast("Project created.");
+      showToast("New project created.");
     }
+
+    closeProjectModal();
     await loadProjects();
-    updateKPIs();
-    resetProjectForm();
+    detectStaticConflicts();
+    updateOverviewDashboard();
   } catch (err) {
     showToast(formatFirebaseError(err, "saving project"), "error");
   } finally {
@@ -828,19 +1780,240 @@ document.getElementById("projectForm").addEventListener("submit", async (e) => {
   }
 });
 
+function getFilteredAndSortedProjects() {
+  const search = normalizeText(state.projectSearch);
+  const list = state.projects.filter((project) => {
+    const cat = (project.category || "Uncategorized").trim();
+    if (state.projectCategory !== "all" && cat !== state.projectCategory) return false;
+
+    const isPub = project.published !== false;
+    const isFeat = Boolean(project.featured);
+    const projStatus = project.status || "Completed";
+
+    if (state.projectStatus === "published" && !isPub) return false;
+    if (state.projectStatus === "draft" && isPub) return false;
+    if (state.projectStatus === "featured" && !isFeat) return false;
+    if ((state.projectStatus === "Completed" || state.projectStatus === "In Progress") && projStatus !== state.projectStatus) {
+      return false;
+    }
+
+    if (search) {
+      const hay = normalizeText(
+        `${project.title} ${project.shortDescription || project.description} ${project.detailedDescription || ""} ${cat} ${(project.tags || []).join(" ")}`
+      );
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  if (state.projectSort === "newest") {
+    return list.sort((a, b) => Math.max(toMillis(b.updatedAt), toMillis(b.createdAt)) - Math.max(toMillis(a.updatedAt), toMillis(a.createdAt)));
+  }
+  if (state.projectSort === "oldest") {
+    return list.sort((a, b) => Math.max(toMillis(a.createdAt), toMillis(a.updatedAt)) - Math.max(toMillis(b.createdAt), toMillis(b.updatedAt)));
+  }
+  if (state.projectSort === "title") {
+    return list.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  }
+  return sortByOrderAsc(list, "title");
+}
+
+async function toggleProjectField(project, field, value, successMsg) {
+  if (state.busy) return;
+  state.busy = true;
+  try {
+    await updateDoc(doc(db, "projects", project.id), {
+      [field]: value,
+      updatedAt: serverTimestamp()
+    });
+    await loadProjects();
+    updateOverviewDashboard();
+    showToast(successMsg);
+  } catch (err) {
+    showToast(formatFirebaseError(err, `updating project ${field}`), "error");
+  } finally {
+    state.busy = false;
+  }
+}
+
+async function deleteProjectRecord(project) {
+  const ok = await askConfirmation("Delete Project?", `Remove "${project.title}" permanently from Firestore?`);
+  if (!ok) return;
+  try {
+    await deleteDoc(doc(db, "projects", project.id));
+    await loadProjects();
+    detectStaticConflicts();
+    updateOverviewDashboard();
+    showToast("Project deleted.");
+  } catch (err) {
+    showToast(formatFirebaseError(err, "deleting project"), "error");
+  }
+}
+
+function buildProjectBadges(project) {
+  const wrap = document.createElement("div");
+  wrap.className = "badge-row";
+
+  const isPub = project.published !== false;
+  const pubBadge = document.createElement("span");
+  pubBadge.className = `status-badge ${isPub ? "badge-published" : "badge-draft"}`;
+  pubBadge.textContent = isPub ? "Published" : "Draft";
+  wrap.appendChild(pubBadge);
+
+  if (project.featured) {
+    const featBadge = document.createElement("span");
+    featBadge.className = "status-badge badge-featured";
+    featBadge.textContent = "Featured";
+    wrap.appendChild(featBadge);
+  }
+
+  const statusText = project.status === "In Progress" ? "In Progress" : "Completed";
+  const stBadge = document.createElement("span");
+  stBadge.className = `status-badge ${statusText === "In Progress" ? "badge-progress" : "badge-completed"}`;
+  stBadge.textContent = statusText;
+  wrap.appendChild(stBadge);
+
+  if (project.category) {
+    const catBadge = document.createElement("span");
+    catBadge.className = "status-badge badge-neutral";
+    catBadge.textContent = project.category;
+    wrap.appendChild(catBadge);
+  }
+
+  return wrap;
+}
+
 function renderProjectsList() {
   const container = document.getElementById("projectsList");
-  container.replaceChildren();
+  const emptyState = document.getElementById("projectsEmptyState");
+  const emptyText = document.getElementById("projectsEmptyText");
+  const resetBtn = document.getElementById("projectsEmptyResetBtn");
+  const paginationEl = document.getElementById("projectsPagination");
+  const summaryEl = document.getElementById("projectsSummaryText");
 
-  if (state.projects.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "empty-state";
-    empty.textContent = "No projects stored in Firestore yet. Add one above or import defaults from Overview.";
-    container.appendChild(empty);
+  const pubCount = state.projects.filter((p) => p.published !== false).length;
+  summaryEl.textContent = `${state.projects.length} total project(s) • ${pubCount} published • ${state.projects.length - pubCount} draft`;
+
+  container.replaceChildren();
+  const filtered = getFilteredAndSortedProjects();
+
+  if (filtered.length === 0) {
+    container.className = "";
+    emptyState.hidden = false;
+    paginationEl.hidden = true;
+    const hasFilter = Boolean(state.projectSearch || state.projectCategory !== "all" || state.projectStatus !== "all");
+    emptyText.textContent = hasFilter
+      ? "No projects match your current search or filters."
+      : "No projects stored in Firestore yet. Click '+ Add New Project' or 'Sync Static Projects'.";
+    resetBtn.hidden = !hasFilter;
     return;
   }
 
-  for (const project of state.projects) {
+  emptyState.hidden = true;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PROJECTS_PAGE_SIZE));
+  if (state.projectPage > totalPages) state.projectPage = totalPages;
+  const startIdx = (state.projectPage - 1) * PROJECTS_PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + PROJECTS_PAGE_SIZE);
+
+  paginationEl.hidden = filtered.length <= PROJECTS_PAGE_SIZE && state.projectPage === 1;
+  document.getElementById("projectsPaginationInfo").textContent = `Showing ${startIdx + 1}–${startIdx + pageItems.length} of ${filtered.length} project(s)`;
+  document.getElementById("projectsPageInfo").textContent = `Page ${state.projectPage} of ${totalPages}`;
+  document.getElementById("projectsPrevBtn").disabled = state.projectPage <= 1;
+  document.getElementById("projectsNextBtn").disabled = state.projectPage >= totalPages;
+
+  if (state.projectView === "table") {
+    container.className = "cms-table-wrap";
+    const table = document.createElement("table");
+    table.className = "cms-table";
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Project</th>
+          <th>Status &amp; Category</th>
+          <th>Tags</th>
+          <th>Order</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+    `;
+    const tbody = document.createElement("tbody");
+
+    for (const project of pageItems) {
+      const tr = document.createElement("tr");
+
+      const tdImg = document.createElement("td");
+      const thumb = document.createElement("img");
+      thumb.className = "table-thumb";
+      thumb.src = isSafeUrl(project.imageUrl) ? project.imageUrl : "p1.jpg";
+      thumb.alt = project.title || "Thumbnail";
+      tdImg.appendChild(thumb);
+
+      const tdInfo = document.createElement("td");
+      const titleDiv = document.createElement("div");
+      titleDiv.style.fontWeight = "700";
+      titleDiv.textContent = project.title || "";
+      const summaryDiv = document.createElement("div");
+      summaryDiv.className = "field-hint";
+      summaryDiv.textContent = project.shortDescription || project.description || "";
+      tdInfo.append(titleDiv, summaryDiv);
+
+      const tdBadges = document.createElement("td");
+      tdBadges.appendChild(buildProjectBadges(project));
+
+      const tdTags = document.createElement("td");
+      const tagWrap = document.createElement("div");
+      tagWrap.className = "tag-list";
+      for (const t of Array.isArray(project.tags) ? project.tags : []) {
+        const chip = document.createElement("span");
+        chip.className = "tag-chip";
+        chip.textContent = String(t);
+        tagWrap.appendChild(chip);
+      }
+      tdTags.appendChild(tagWrap);
+
+      const tdOrder = document.createElement("td");
+      tdOrder.textContent = String(project.order ?? 0);
+
+      const tdActions = document.createElement("td");
+      const actions = document.createElement("div");
+      actions.style.display = "flex";
+      actions.style.gap = "0.4rem";
+      actions.style.flexWrap = "wrap";
+
+      const isPub = project.published !== false;
+      const pubBtn = document.createElement("button");
+      pubBtn.type = "button";
+      pubBtn.className = "btn btn-secondary btn-sm";
+      pubBtn.textContent = isPub ? "Unpublish" : "Publish";
+      pubBtn.addEventListener("click", () => toggleProjectField(project, "published", !isPub, isPub ? "Moved project to Draft." : "Project published."));
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-outline btn-sm";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => openProjectModal(project));
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => deleteProjectRecord(project));
+
+      actions.append(editBtn, pubBtn, delBtn);
+      tdActions.appendChild(actions);
+
+      tr.append(tdImg, tdInfo, tdBadges, tdTags, tdOrder, tdActions);
+      tbody.appendChild(tr);
+    }
+
+    table.appendChild(tbody);
+    container.appendChild(table);
+    return;
+  }
+
+  container.className = "item-grid";
+  for (const project of pageItems) {
     const card = document.createElement("div");
     card.className = "item-card";
 
@@ -848,6 +2021,11 @@ function renderProjectsList() {
     img.className = "item-thumb";
     img.alt = project.title || "Project thumbnail";
     img.src = isSafeUrl(project.imageUrl) ? project.imageUrl : "p1.jpg";
+    img.addEventListener("error", () => {
+      if (img.dataset.fallbackApplied === "1") return;
+      img.dataset.fallbackApplied = "1";
+      img.src = "p1.jpg";
+    });
 
     const body = document.createElement("div");
     body.className = "item-body";
@@ -856,9 +2034,11 @@ function renderProjectsList() {
     title.className = "item-title";
     title.textContent = project.title || "";
 
+    const badges = buildProjectBadges(project);
+
     const desc = document.createElement("p");
     desc.className = "item-desc";
-    desc.textContent = project.description || "";
+    desc.textContent = project.shortDescription || project.description || "";
 
     const tagList = document.createElement("div");
     tagList.className = "tag-list";
@@ -869,51 +2049,37 @@ function renderProjectsList() {
       tagList.appendChild(chip);
     }
 
-    const meta = document.createElement("div");
-    meta.className = "item-meta";
-    meta.textContent = `Order: ${project.order ?? 0}`;
+    const linksMeta = document.createElement("div");
+    linksMeta.className = "item-meta";
+    const gh = isSafeUrl(project.githubUrl) ? project.githubUrl : (String(project.projectUrl || "").includes("github.com") ? project.projectUrl : "");
+    const demo = isSafeUrl(project.liveDemoUrl) ? project.liveDemoUrl : (!String(project.projectUrl || "").includes("github.com") ? (project.projectUrl || "") : "");
+    linksMeta.textContent = `Order: ${project.order ?? 0}${gh ? " • GitHub" : ""}${demo ? " • Live Demo" : ""}`;
 
     const actions = document.createElement("div");
     actions.className = "item-actions";
+    actions.style.flexWrap = "wrap";
+
+    const isPub = project.published !== false;
+    const pubBtn = document.createElement("button");
+    pubBtn.type = "button";
+    pubBtn.className = "btn btn-secondary btn-sm";
+    pubBtn.textContent = isPub ? "Set Draft" : "Publish";
+    pubBtn.addEventListener("click", () => toggleProjectField(project, "published", !isPub, isPub ? "Moved project to Draft." : "Project published."));
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "btn btn-outline btn-sm";
     editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => {
-      document.getElementById("projectEditId").value = project.id;
-      document.getElementById("projectTitle").value = project.title || "";
-      document.getElementById("projectUrl").value = project.projectUrl || "";
-      document.getElementById("projectDescription").value = project.description || "";
-      document.getElementById("projectTags").value = Array.isArray(project.tags) ? project.tags.join(", ") : "";
-      document.getElementById("projectOrder").value = String(project.order ?? 1);
-      document.getElementById("projectImageUrl").value = project.imageUrl || "";
-      document.getElementById("projectImagePreview").src = isSafeUrl(project.imageUrl) ? project.imageUrl : "p1.jpg";
-      document.getElementById("projectFormTitle").textContent = `Edit Project: ${project.title}`;
-      document.getElementById("cancelProjectEditBtn").hidden = false;
-      document.getElementById("projectTitle").focus();
-    });
+    editBtn.addEventListener("click", () => openProjectModal(project));
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "btn btn-danger btn-sm";
     delBtn.textContent = "Delete";
-    delBtn.addEventListener("click", async () => {
-      const ok = await askConfirmation("Delete Project?", `Remove "${project.title}" permanently from Firestore?`);
-      if (!ok) return;
-      try {
-        await deleteDoc(doc(db, "projects", project.id));
-        await loadProjects();
-        updateKPIs();
-        if (document.getElementById("projectEditId").value === project.id) resetProjectForm();
-        showToast("Project deleted.");
-      } catch (err) {
-        showToast(formatFirebaseError(err, "deleting project"), "error");
-      }
-    });
+    delBtn.addEventListener("click", () => deleteProjectRecord(project));
 
-    actions.append(editBtn, delBtn);
-    body.append(title, desc, tagList, meta, actions);
+    actions.append(editBtn, pubBtn, delBtn);
+    body.append(title, badges, desc, tagList, linksMeta, actions);
     card.append(img, body);
     container.appendChild(card);
   }
@@ -926,6 +2092,7 @@ function resetServiceForm() {
   document.getElementById("serviceIconClass").value = "";
   document.getElementById("serviceDescription").value = "";
   document.getElementById("serviceOrder").value = String(state.services.length + 1);
+  document.getElementById("serviceActive").checked = true;
   document.getElementById("serviceFormTitle").textContent = "Add New Service";
   document.getElementById("cancelServiceEditBtn").hidden = true;
   updateIconPreview("serviceIconClass", "serviceIconPreview");
@@ -942,6 +2109,7 @@ document.getElementById("serviceForm").addEventListener("submit", async (e) => {
   const iconClass = document.getElementById("serviceIconClass").value.trim();
   const description = document.getElementById("serviceDescription").value.trim();
   const order = Number(document.getElementById("serviceOrder").value);
+  const active = document.getElementById("serviceActive").checked;
 
   if (!title || !description || !isValidIconClass(iconClass)) {
     showToast("Valid title, description, and Font Awesome icon class are required.", "error");
@@ -958,6 +2126,7 @@ document.getElementById("serviceForm").addEventListener("submit", async (e) => {
       iconClass,
       description,
       order: Number.isFinite(order) && order >= 0 ? order : 1,
+      active,
       updatedAt: serverTimestamp()
     };
 
@@ -969,7 +2138,7 @@ document.getElementById("serviceForm").addEventListener("submit", async (e) => {
       showToast("Service created.");
     }
     await loadServices();
-    updateKPIs();
+    updateOverviewDashboard();
     resetServiceForm();
   } catch (err) {
     showToast(formatFirebaseError(err, "saving service"), "error");
@@ -986,7 +2155,7 @@ function renderServicesList() {
   if (state.services.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "No services stored in Firestore yet. Add one above or import defaults from Overview.";
+    empty.textContent = "No services stored in Firestore yet. Add one above or sync static defaults from Overview.";
     container.appendChild(empty);
     return;
   }
@@ -1006,6 +2175,14 @@ function renderServicesList() {
     icon.style.color = "var(--primary)";
     title.appendChild(icon);
     title.appendChild(document.createTextNode(service.title || ""));
+
+    const badgeRow = document.createElement("div");
+    badgeRow.className = "badge-row";
+    const activeBadge = document.createElement("span");
+    const isAct = service.active !== false;
+    activeBadge.className = `status-badge ${isAct ? "badge-published" : "badge-hidden"}`;
+    activeBadge.textContent = isAct ? "Active" : "Hidden";
+    badgeRow.appendChild(activeBadge);
 
     const desc = document.createElement("p");
     desc.className = "item-desc";
@@ -1028,6 +2205,7 @@ function renderServicesList() {
       document.getElementById("serviceIconClass").value = service.iconClass || "";
       document.getElementById("serviceDescription").value = service.description || "";
       document.getElementById("serviceOrder").value = String(service.order ?? 1);
+      document.getElementById("serviceActive").checked = service.active !== false;
       document.getElementById("serviceFormTitle").textContent = `Edit Service: ${service.title}`;
       document.getElementById("cancelServiceEditBtn").hidden = false;
       updateIconPreview("serviceIconClass", "serviceIconPreview");
@@ -1044,7 +2222,7 @@ function renderServicesList() {
       try {
         await deleteDoc(doc(db, "services", service.id));
         await loadServices();
-        updateKPIs();
+        updateOverviewDashboard();
         if (document.getElementById("serviceEditId").value === service.id) resetServiceForm();
         showToast("Service deleted.");
       } catch (err) {
@@ -1053,7 +2231,7 @@ function renderServicesList() {
     });
 
     actions.append(editBtn, delBtn);
-    body.append(title, desc, meta, actions);
+    body.append(title, badgeRow, desc, meta, actions);
     card.appendChild(body);
     container.appendChild(card);
   }
@@ -1069,12 +2247,6 @@ document.querySelectorAll(".filter-tab[data-msg-filter]").forEach((tab) => {
     renderMessagesList();
   });
 });
-
-function formatTimestamp(ts) {
-  if (!ts) return "Just now";
-  const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
-  return Number.isNaN(date.getTime()) ? "Unknown time" : date.toLocaleString();
-}
 
 function renderMessagesList() {
   const container = document.getElementById("messagesList");
@@ -1137,7 +2309,7 @@ function renderMessagesList() {
       try {
         await updateDoc(doc(db, "messages", msg.id), { read: !msg.read });
         await loadMessages();
-        updateKPIs();
+        updateOverviewDashboard();
         showToast(msg.read ? "Marked as unread." : "Marked as read.");
       } catch (err) {
         showToast(formatFirebaseError(err, "updating message"), "error");
@@ -1154,7 +2326,7 @@ function renderMessagesList() {
       try {
         await deleteDoc(doc(db, "messages", msg.id));
         await loadMessages();
-        updateKPIs();
+        updateOverviewDashboard();
         showToast("Message deleted.");
       } catch (err) {
         showToast(formatFirebaseError(err, "deleting message"), "error");

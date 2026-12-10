@@ -4,11 +4,9 @@ import {
   doc,
   getDoc,
   getDocs,
-  orderBy,
-  query,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { db } from "./firebase-config.js?v=2";
+import { db } from "./firebase-config.js?v=3";
 
 function isSafeUrl(url) {
   if (!url || typeof url !== "string") return false;
@@ -19,6 +17,15 @@ function isSafeUrl(url) {
 
 function isValidIconClass(cls) {
   return typeof cls === "string" && /^fa[bsrl]?\s+fa-[a-z0-9-]+$/.test(cls.trim());
+}
+
+function sortByOrder(items, labelKey = "title") {
+  return [...items].sort((a, b) => {
+    const oa = Number.isFinite(Number(a.order)) ? Number(a.order) : 9999;
+    const ob = Number.isFinite(Number(b.order)) ? Number(b.order) : 9999;
+    if (oa !== ob) return oa - ob;
+    return String(a[labelKey] || "").localeCompare(String(b[labelKey] || ""));
+  });
 }
 
 function applyProfile(profile) {
@@ -102,11 +109,21 @@ function applyProfile(profile) {
 }
 
 function applySkills(skills) {
-  if (!Array.isArray(skills) || skills.length === 0) return;
+  if (!Array.isArray(skills)) return;
   const grid = document.querySelector(".skills-grid");
   if (!grid) return;
 
   grid.replaceChildren();
+  if (skills.length === 0) {
+    const notice = document.createElement("p");
+    notice.style.gridColumn = "1 / -1";
+    notice.style.textAlign = "center";
+    notice.style.color = "var(--text-light)";
+    notice.textContent = "No visible skills published at the moment.";
+    grid.appendChild(notice);
+    return;
+  }
+
   for (const skill of skills) {
     const card = document.createElement("div");
     card.className = "skill-card visible";
@@ -136,12 +153,36 @@ function applySkills(skills) {
   }
 }
 
+function buildOverlayLink(href, iconClass, label) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = "project-link";
+  link.setAttribute("aria-label", label);
+  link.title = label;
+  const icon = document.createElement("i");
+  icon.className = iconClass;
+  link.appendChild(icon);
+  return link;
+}
+
 function applyProjects(projects) {
-  if (!Array.isArray(projects) || projects.length === 0) return;
+  if (!Array.isArray(projects)) return;
   const grid = document.querySelector(".projects-grid");
   if (!grid) return;
 
   grid.replaceChildren();
+  if (projects.length === 0) {
+    const notice = document.createElement("p");
+    notice.style.gridColumn = "1 / -1";
+    notice.style.textAlign = "center";
+    notice.style.color = "var(--text-light)";
+    notice.textContent = "No published projects available right now.";
+    grid.appendChild(notice);
+    return;
+  }
+
   for (const project of projects) {
     const card = document.createElement("div");
     card.className = "project-card";
@@ -162,15 +203,22 @@ function applyProjects(projects) {
 
     const overlay = document.createElement("div");
     overlay.className = "project-overlay";
-    const link = document.createElement("a");
-    link.href = isSafeUrl(project.projectUrl) ? project.projectUrl : "https://github.com/mohdgaliv";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.className = "project-link";
-    const icon = document.createElement("i");
-    icon.className = "fas fa-external-link-alt";
-    link.appendChild(icon);
-    overlay.appendChild(link);
+
+    const githubHref = isSafeUrl(project.githubUrl) ? project.githubUrl.trim() : "";
+    const liveHref = isSafeUrl(project.liveDemoUrl) ? project.liveDemoUrl.trim() : "";
+    const fallbackHref = isSafeUrl(project.projectUrl) ? project.projectUrl.trim() : "https://github.com/mohdgaliv";
+
+    if (githubHref && liveHref && githubHref !== liveHref) {
+      overlay.appendChild(buildOverlayLink(githubHref, "fab fa-github", `${project.title || "Project"} GitHub Repository`));
+      overlay.appendChild(buildOverlayLink(liveHref, "fas fa-external-link-alt", `${project.title || "Project"} Live Demo`));
+    } else if (githubHref) {
+      overlay.appendChild(buildOverlayLink(githubHref, "fab fa-github", `${project.title || "Project"} GitHub Repository`));
+    } else if (liveHref) {
+      overlay.appendChild(buildOverlayLink(liveHref, "fas fa-external-link-alt", `${project.title || "Project"} Live Demo`));
+    } else {
+      overlay.appendChild(buildOverlayLink(fallbackHref, "fas fa-external-link-alt", `View ${project.title || "Project"}`));
+    }
+
     imgWrap.append(img, overlay);
 
     const info = document.createElement("div");
@@ -178,7 +226,7 @@ function applyProjects(projects) {
     const h3 = document.createElement("h3");
     h3.textContent = project.title || "";
     const p = document.createElement("p");
-    p.textContent = project.description || "";
+    p.textContent = project.shortDescription || project.description || "";
 
     const tags = document.createElement("div");
     tags.className = "project-tags";
@@ -195,11 +243,21 @@ function applyProjects(projects) {
 }
 
 function applyServices(services) {
-  if (!Array.isArray(services) || services.length === 0) return;
+  if (!Array.isArray(services)) return;
   const grid = document.querySelector(".services-grid");
   if (!grid) return;
 
   grid.replaceChildren();
+  if (services.length === 0) {
+    const notice = document.createElement("p");
+    notice.style.gridColumn = "1 / -1";
+    notice.style.textAlign = "center";
+    notice.style.color = "var(--text-light)";
+    notice.textContent = "No active services available right now.";
+    grid.appendChild(notice);
+    return;
+  }
+
   for (const service of services) {
     const card = document.createElement("div");
     card.className = "service-card";
@@ -227,22 +285,34 @@ async function hydratePublicPortfolio() {
   try {
     const [profileSnap, skillsSnap, projectsSnap, servicesSnap] = await Promise.all([
       getDoc(doc(db, "siteConfig", "profile")),
-      getDocs(query(collection(db, "skills"), orderBy("order", "asc"))),
-      getDocs(query(collection(db, "projects"), orderBy("order", "asc"))),
-      getDocs(query(collection(db, "services"), orderBy("order", "asc")))
+      getDocs(collection(db, "skills")),
+      getDocs(collection(db, "projects")),
+      getDocs(collection(db, "services"))
     ]);
 
     if (profileSnap.exists()) {
       applyProfile(profileSnap.data());
     }
     if (!skillsSnap.empty) {
-      applySkills(skillsSnap.docs.map((d) => d.data()));
+      const visibleSkills = sortByOrder(
+        skillsSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((s) => s.visible !== false),
+        "name"
+      );
+      applySkills(visibleSkills);
     }
     if (!projectsSnap.empty) {
-      applyProjects(projectsSnap.docs.map((d) => d.data()));
+      const publishedProjects = sortByOrder(
+        projectsSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.published !== false),
+        "title"
+      );
+      applyProjects(publishedProjects);
     }
     if (!servicesSnap.empty) {
-      applyServices(servicesSnap.docs.map((d) => d.data()));
+      const activeServices = sortByOrder(
+        servicesSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((sv) => sv.active !== false),
+        "title"
+      );
+      applyServices(activeServices);
     }
   } catch (err) {
     // Keep static HTML fallback silently if Firestore is empty, offline, or rules not yet deployed.
